@@ -1,0 +1,17 @@
+# Please refer https://aka.ms/HTTPSinContainer on how to setup an https developer certificate for your ASP.NET Core service.
+
+version: "3.4"
+
+services:
+  server:
+    image: server
+    build:
+      context: /server
+    ports:
+      - 5013:5013
+  client:
+    image: client
+    build:
+      context: /client
+    ports:
+      - 8080:8080

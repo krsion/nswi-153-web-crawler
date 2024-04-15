@@ -1,10 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
 
 function App() {
   const [count, setCount] = useState(0)
+  const [hello, setHello] = useState<string>('')
+
+  useEffect(() => {
+    const fetchHello = async () => {
+      const response = await fetch('/api/hello')
+      const data = await response.json()
+      setHello(data.message)
+    }
+    fetchHello()
+  }, [])
 
   return (
     <>
@@ -28,6 +38,7 @@ function App() {
       <p className="read-the-docs">
         Click on the Vite and React logos to learn more
       </p>
+      <p>{hello}</p>
     </>
   )
 }
