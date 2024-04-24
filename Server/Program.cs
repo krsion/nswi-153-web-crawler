@@ -14,11 +14,11 @@ namespace WebCrawler.Server
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
-            //builder.Services.AddDbContext<SiteManagementDbContext>(options =>
-            //{
-            //    options.UseNpgsql(builder.Configuration.GetConnectionString("SiteManagementDbContext"));
-            //});
-            builder.Services.AddDbContext<SiteManagementDbContext>(opt => opt.UseInMemoryDatabase("TodoList"));
+            builder.Services.AddDbContext<SiteManagementDbContext>(options =>
+            {
+                options.UseNpgsql(builder.Configuration.GetConnectionString("SiteManagementDbContext"));
+            });
+            //builder.Services.AddDbContext<SiteManagementDbContext>(opt => opt.UseInMemoryDatabase("TodoList"));
 
             var app = builder.Build();
 
