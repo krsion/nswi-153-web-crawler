@@ -3,9 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "server", "server", "{56954096-AB9F-4D12-81CF-95998C140B69}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Server", "Server\Server.csproj", "{08315B8F-7627-4DF5-A822-2DA61F857482}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Server", "Server.csproj", "{2551458C-15C8-46FC-B7BE-2FE54714C29D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -20,8 +18,17 @@ Global
 		{08315B8F-7627-4DF5-A822-2DA61F857482}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{08315B8F-7627-4DF5-A822-2DA61F857482}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{08315B8F-7627-4DF5-A822-2DA61F857482}.Release|Any CPU.Build.0 = Release|Any CPU
+		{13589BEE-BCBC-4BEF-9EEE-D60DE9A67A3E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{13589BEE-BCBC-4BEF-9EEE-D60DE9A67A3E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{13589BEE-BCBC-4BEF-9EEE-D60DE9A67A3E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{13589BEE-BCBC-4BEF-9EEE-D60DE9A67A3E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2551458C-15C8-46FC-B7BE-2FE54714C29D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2551458C-15C8-46FC-B7BE-2FE54714C29D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2551458C-15C8-46FC-B7BE-2FE54714C29D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2551458C-15C8-46FC-B7BE-2FE54714C29D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{08315B8F-7627-4DF5-A822-2DA61F857482} = {56954096-AB9F-4D12-81CF-95998C140B69}
+		{13589BEE-BCBC-4BEF-9EEE-D60DE9A67A3E} = {8E90017F-05FB-4CF4-A15D-4EE54CAC7051}
 	EndGlobalSection
 EndGlobal
