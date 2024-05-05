@@ -1,5 +1,5 @@
 {
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.defaultFormatter": "ms-dotnettools.csharp",
   "editor.formatOnPaste": true, // required
   "editor.formatOnType": false, // required
   "editor.formatOnSave": true, // optional
@@ -7,6 +7,13 @@
   "files.autoSave": "onFocusChange",
   "dotnet.defaultSolution": "Server.sln",
   "[csharp]": {
-    "editor.defaultFormatter": "ms-dotnettools.csharp"
-  } // optional but recommended
+    "editor.defaultFormatter": "ms-dotnettools.csharp",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "always"
+    }
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  }, // optional but recommended,
 }

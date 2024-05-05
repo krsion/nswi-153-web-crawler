@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+
 using WebCrawler.Server.SiteManagement.Models;
 
 namespace Server.SiteManagement.Controllers
@@ -46,6 +48,11 @@ namespace Server.SiteManagement.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutWebsiteRecord(int id, WebsiteRecord websiteRecord)
         {
+            if (websiteRecord == null)
+            {
+                return BadRequest();
+            }
+
             if (id != websiteRecord.Id)
             {
                 return BadRequest();
@@ -77,6 +84,11 @@ namespace Server.SiteManagement.Controllers
         [HttpPost]
         public async Task<ActionResult<WebsiteRecord>> PostWebsiteRecord(WebsiteRecord websiteRecord)
         {
+            if (websiteRecord == null)
+            {
+                return BadRequest();
+            }
+
             _context.WebsiteRecords.Add(websiteRecord);
             await _context.SaveChangesAsync();
 
