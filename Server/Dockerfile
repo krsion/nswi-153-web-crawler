@@ -8,10 +8,10 @@ USER app
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG configuration=Release
 WORKDIR /src
-COPY ["Server/Server.csproj", "Server/"]
-RUN dotnet restore "Server/Server.csproj"
+COPY ["Server.csproj", "."]
+RUN dotnet restore "Server.csproj"
 COPY . .
-WORKDIR "/src/Server"
+WORKDIR "/src"
 RUN dotnet build "Server.csproj" -c $configuration -o /app/build
 
 FROM build AS publish

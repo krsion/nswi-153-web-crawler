@@ -18,7 +18,6 @@ namespace WebCrawler.Server
             {
                 options.UseNpgsql(builder.Configuration.GetConnectionString("SiteManagementDbContext"));
             });
-            //builder.Services.AddDbContext<SiteManagementDbContext>(opt => opt.UseInMemoryDatabase("TodoList"));
 
             var app = builder.Build();
 
@@ -29,7 +28,7 @@ namespace WebCrawler.Server
                 app.UseSwaggerUI();
             }
 
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
             app.MapControllers();
 
             app.Run();

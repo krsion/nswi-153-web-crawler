@@ -6,9 +6,12 @@ services:
   server:
     image: server
     build:
-      context: ./server
+      context: ./Server
     ports:
       - 5013:5013
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__SiteManagementDbContext=Server=db:5432;Database=webcrawlerdb;User Id=admin;Password=password;
   client:
     image: client
     build:
