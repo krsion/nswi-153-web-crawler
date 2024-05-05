@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+
 using WebCrawler.Server.SiteManagement.Models;
 
 namespace WebCrawler.Server
 {
-    internal class Program
+    internal sealed class Program
     {
         private static void Main(string[] args)
         {
