@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
+using WebCrawler.Server.ExecutionManagement;
 using WebCrawler.Server.SiteManagement.Models;
 
 namespace WebCrawler.Server
@@ -8,6 +9,8 @@ namespace WebCrawler.Server
     {
         private static void Main(string[] args)
         {
+            var executor = new Executor();
+
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
@@ -32,6 +35,7 @@ namespace WebCrawler.Server
             //app.UseHttpsRedirection();
             app.MapControllers();
 
+            executor.Launch();
             app.Run();
         }
     }
