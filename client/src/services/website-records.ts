@@ -1,0 +1,92 @@
+interface Tag {
+  id: number
+  name?: string
+  websiteRecords?: []
+}
+
+/*enum ExecutionStatus {
+  InProgress,
+  Success,
+  ServerError
+}*/
+
+export interface WebsiteRecord {
+  id: number
+  url?: string
+  boundaryRegExp?: string
+  periodicityDay: number
+  periodicityHour: number
+  periodicityMinute: number
+  label?: string
+  active: boolean
+  tags?: Tag[]
+}
+
+/*interface WebsiteRecordView {
+  Record: WebsiteRecord,
+  LastExecutionTime: number,
+  LastExecutionStatus: ExecutionStatus
+}*/
+
+export async function getAllRecords(): Promise<WebsiteRecord[]> {
+  const response = await fetch('./api/WebsiteRecords')
+  const data = await response.json()
+  return data
+}
+
+export async function addRecord(
+  url: string,
+  regExp: string,
+  periodicity: number,
+  label: string,
+  active: boolean,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _tags: string[]
+): Promise<boolean> {
+  // TO DO: parse periodicity, figure out how to send tags data, check if sending data correctly
+  const days = Math.floor(periodicity / 24)
+  periodicity %= 24 * 60
+  const hours = Math.floor(periodicity / 60)
+  periodicity %= 60
+  const minutes = periodicity
+  const record: WebsiteRecord = {
+    id: 0,
+    url: url,
+    boundaryRegExp: regExp,
+    label: label,
+    active: active,
+    periodicityMinute: minutes,
+    periodicityHour: hours,
+    periodicityDay: days,
+    tags: undefined,
+  }
+  const response = await fetch('./api/WebsiteRecords', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(record),
+  })
+  return response.ok
+}
+
+export async function updateRecord(
+  id: number,
+  record: WebsiteRecord
+): Promise<boolean> {
+  const response = await fetch(`./api/WebsiteRecords/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(record),
+  })
+  return response.ok
+}
+
+export async function deleteRecord(id: number): Promise<boolean> {
+  const response = await fetch(`./api/WebsiteRecords/${id}`, {
+    method: 'DELETE',
+  })
+  return response.ok
+}
