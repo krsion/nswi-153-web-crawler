@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import './App.css'
-import { Flex, Text, Button } from '@radix-ui/themes';
+import { Flex, Text, Button } from '@radix-ui/themes'
 import { WebsiteRecordTable } from './WebsiteRecordTable'
-
+import SiteManagement from './site-management/SiteManagement'
 
 function App() {
   const [hello, setHello] = useState<string>('')
@@ -17,8 +17,11 @@ function App() {
           const data = await response.json()
           setHello(data.message)
         }}
-      >Let's go</Button>
+      >
+        Let's go
+      </Button>
       <Text>{hello}</Text>
+      <SiteManagement />
     </Flex>
   )
 }
