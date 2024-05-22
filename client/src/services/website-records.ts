@@ -12,7 +12,7 @@ interface Tag {
 
 export interface WebsiteRecord {
   id: number
-  url?: string
+  url: string
   boundaryRegExp?: string
   periodicityDay: number
   periodicityHour: number
@@ -22,6 +22,7 @@ export interface WebsiteRecord {
   tags?: Tag[]
 }
 
+// probably won't need this
 /*interface WebsiteRecordView {
   Record: WebsiteRecord,
   LastExecutionTime: number,
