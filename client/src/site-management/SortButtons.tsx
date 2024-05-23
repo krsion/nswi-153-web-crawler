@@ -15,6 +15,7 @@ function SortButtons() {
     setUrlOrder(-1 * urlOrder)
     setPageNumber(1)
   }
+
   /**
    * TO DO: add functionality (after BE API changes)
    */

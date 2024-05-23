@@ -34,6 +34,8 @@ export const RecordsContext = createContext<RC>({
   setTagFilter: () => (_r: WebsiteRecord) => true,
 })
 
+export const RECORDS_PER_PAGE = 10
+
 export interface PC {
   pageNumber: number
   maxPage: number
