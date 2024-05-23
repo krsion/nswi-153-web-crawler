@@ -1,18 +1,19 @@
-import { useContext, useState } from 'react'
+import { useContext } from 'react'
 import { Table } from '@radix-ui/themes'
-import { Box, Button } from '@radix-ui/themes'
 import { RecordsContext } from './SiteManagementContext'
+import { WebsiteRecord } from '../services/website-records'
 
 /**
  * TO DO: add pagination
  */
 function WebsiteRecordTable() {
-  const { rec } = useContext(RecordsContext)
-  console.log(rec)
+  const { records, urlFilter, labelFilter, tagFilter } =
+    useContext(RecordsContext)
+  console.log(records)
 
-  if (rec === undefined) return <></>
+  if (records === undefined) return <></>
   const header = []
-  for (const property in rec[0]) {
+  for (const property in records[0]) {
     if (property !== 'id')
       header.push(
         <Table.ColumnHeaderCell key={property}>
@@ -21,7 +22,12 @@ function WebsiteRecordTable() {
       )
   }
 
-  const body = rec.map((record) => {
+  function filterRecord(r: WebsiteRecord) {
+    return urlFilter(r) && labelFilter(r) && tagFilter(r)
+  }
+
+  const body = records.map((record) => {
+    if (!filterRecord(record)) return
     const tags = record.tags?.map((tag) => tag.name)
     return (
       <Table.Row key={record.id}>
@@ -46,32 +52,6 @@ function WebsiteRecordTable() {
       </Table.Header>
       <Table.Body>{body}</Table.Body>
     </Table.Root>
-  )
-}
-
-export function SortButtons() {
-  const { rec, setRec } = useContext(RecordsContext)
-  const [urlOrder, setUrlOrder] = useState(1)
-  // const [execOrder, setExecOrder] = useState(1) ready for changes
-
-  function sortByUrl() {
-    const copy = rec.sort((a, b) => a.url.localeCompare(b.url) * urlOrder)
-    setRec([...copy])
-    setUrlOrder(-1 * urlOrder)
-  }
-  /**
-   * TO DO: add functionality (after BE API changes)
-   */
-  function sortByLastExec() {
-    const copy = rec
-    setRec([...copy])
-  }
-
-  return (
-    <Box>
-      <Button onClick={sortByUrl}>Sort by URL</Button>
-      <Button onClick={sortByLastExec}>Sort by Last Execution</Button>
-    </Box>
   )
 }
 
