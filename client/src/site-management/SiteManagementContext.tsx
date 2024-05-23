@@ -1,7 +1,7 @@
 import { createContext } from 'react'
 import { WebsiteRecord } from '../services/website-records'
 
-export type RC = {
+export interface RC {
   records: WebsiteRecord[]
   setRecords: (x: WebsiteRecord[]) => void
   urlFilter: (r: WebsiteRecord) => boolean
@@ -20,7 +20,9 @@ export type RC = {
 
 export const RecordsContext = createContext<RC>({
   records: [],
-  setRecords: () => {},
+  setRecords: () => {
+    return
+  },
   urlFilter: () => true,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   setUrlFilter: () => (_r: WebsiteRecord) => true,
@@ -30,4 +32,22 @@ export const RecordsContext = createContext<RC>({
   tagFilter: () => true,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   setTagFilter: () => (_r: WebsiteRecord) => true,
+})
+
+export interface PC {
+  pageNumber: number
+  maxPage: number
+  setPageNumber: (p: number) => void
+  setMaxPage: (p: number) => void
+}
+
+export const PaginationContext = createContext<PC>({
+  pageNumber: 1,
+  maxPage: 1,
+  setPageNumber: () => {
+    return
+  },
+  setMaxPage: () => {
+    return
+  },
 })

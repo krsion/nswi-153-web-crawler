@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import { getAllRecords, WebsiteRecord } from '../services/website-records'
-import { RecordsContext } from './SiteManagementContext'
+import { PaginationContext, RecordsContext } from './SiteManagementContext'
 import WebsiteRecordTable from './WebsiteRecordsTable'
 import SortButtons from './SortButtons'
 import FilterBar from './FilterBar'
+import PageButtons from './PageButtons'
 
 function SiteManagement() {
   const [data, setData] = useState<WebsiteRecord[]>()
+  const [page, setPage] = useState(1)
+  const [maxPage, setMaxPage] = useState(1)
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   function noFilter(_r: WebsiteRecord) {
     return true
@@ -43,9 +47,19 @@ function SiteManagement() {
             setTagFilter: setTagFilter,
           }}
         >
-          <WebsiteRecordTable />
-          <SortButtons />
-          <FilterBar />
+          <PaginationContext.Provider
+            value={{
+              pageNumber: page,
+              maxPage: maxPage,
+              setPageNumber: setPage,
+              setMaxPage: setMaxPage,
+            }}
+          >
+            <WebsiteRecordTable />
+            <SortButtons />
+            <PageButtons />
+            <FilterBar />
+          </PaginationContext.Provider>
         </RecordsContext.Provider>
       </>
     )

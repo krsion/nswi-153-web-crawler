@@ -1,17 +1,18 @@
-import { useContext } from 'react'
+import { useContext, useEffect } from 'react'
 import { Table } from '@radix-ui/themes'
-import { RecordsContext } from './SiteManagementContext'
+import { PaginationContext, RecordsContext } from './SiteManagementContext'
 import { WebsiteRecord } from '../services/website-records'
 
 /**
- * TO DO: add pagination
+ * TO DO: add delete record, add modify record, add create record
  */
 function WebsiteRecordTable() {
   const { records, urlFilter, labelFilter, tagFilter } =
     useContext(RecordsContext)
+  const { pageNumber, setMaxPage } = useContext(PaginationContext)
+  const recordsPerPage = 10
   console.log(records)
 
-  if (records === undefined) return <></>
   const header = []
   for (const property in records[0]) {
     if (property !== 'id')
@@ -26,11 +27,16 @@ function WebsiteRecordTable() {
     return urlFilter(r) && labelFilter(r) && tagFilter(r)
   }
 
-  const body = records.map((record) => {
-    if (!filterRecord(record)) return
+  const body = []
+  let counter = 0
+  for (const record of records) {
+    if (!filterRecord(record)) continue
     const tags = record.tags?.map((tag) => tag.name)
-    return (
-      <Table.Row key={record.id}>
+    body.push(
+      <Table.Row
+        key={record.id}
+        hidden={Math.floor(counter / recordsPerPage) !== pageNumber - 1}
+      >
         <Table.Cell>{record.url}</Table.Cell>
         <Table.Cell>{record.boundaryRegExp}</Table.Cell>
         <Table.Cell>{record.periodicityDay}</Table.Cell>
@@ -43,7 +49,10 @@ function WebsiteRecordTable() {
         <Table.Cell>{tags}</Table.Cell>
       </Table.Row>
     )
-  })
+    ++counter
+  }
+
+  useEffect(() => setMaxPage(Math.ceil(body.length / recordsPerPage)))
 
   return (
     <Table.Root>
