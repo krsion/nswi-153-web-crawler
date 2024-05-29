@@ -5,6 +5,7 @@ import WebsiteRecordTable from './WebsiteRecordsTable'
 import SortButtons from './SortButtons'
 import FilterBar from './FilterBar'
 import PageButtons from './PageButtons'
+import { AddRecordButton } from './RecordButtons'
 
 function SiteManagement() {
   const [data, setData] = useState<WebsiteRecord[]>()
@@ -59,6 +60,7 @@ function SiteManagement() {
             <SortButtons />
             <PageButtons />
             <FilterBar />
+            <AddRecordButton />
           </PaginationContext.Provider>
         </RecordsContext.Provider>
       </>

@@ -52,7 +52,7 @@ function TableRow({ record, counter }: TableRowProps) {
 }
 
 /**
- * TO DO: add delete record, add modify record, add create record
+ * TO DO: add modify record
  */
 function WebsiteRecordTable() {
   const { records, urlFilter, labelFilter, tagFilter } =

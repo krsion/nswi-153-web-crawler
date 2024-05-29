@@ -42,10 +42,10 @@ export async function addRecord(
   label: string,
   active: boolean,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _tags: string[]
-): Promise<boolean> {
+  _tags: string[] | undefined
+): Promise<null | WebsiteRecord> {
   // TO DO: parse periodicity, figure out how to send tags data, check if sending data correctly
-  const days = Math.floor(periodicity / 24)
+  const days = Math.floor(periodicity / (24 * 60))
   periodicity %= 24 * 60
   const hours = Math.floor(periodicity / 60)
   periodicity %= 60
@@ -59,7 +59,7 @@ export async function addRecord(
     periodicityMinute: minutes,
     periodicityHour: hours,
     periodicityDay: days,
-    tags: undefined,
+    tags: [],
   }
   const response = await fetch('./api/WebsiteRecords', {
     method: 'POST',
@@ -68,7 +68,8 @@ export async function addRecord(
     },
     body: JSON.stringify(record),
   })
-  return response.ok
+  if (response.ok) return response.json()
+  return null
 }
 
 export async function updateRecord(
