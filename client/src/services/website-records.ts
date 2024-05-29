@@ -22,6 +22,16 @@ export interface WebsiteRecord {
   tags?: Tag[]
 }
 
+export function periodicityToString(day: number, hour: number, minute: number) {
+  function addLeadingZero(x: number) {
+    if (x < 10) return '0' + x.toString()
+    else return x.toString()
+  }
+  return (
+    day.toString() + ':' + addLeadingZero(hour) + ':' + addLeadingZero(minute)
+  )
+}
+
 // probably won't need this
 /*interface WebsiteRecordView {
   Record: WebsiteRecord,
@@ -74,8 +84,32 @@ export async function addRecord(
 
 export async function updateRecord(
   id: number,
-  record: WebsiteRecord
-): Promise<boolean> {
+  url: string,
+  regExp: string,
+  periodicity: number,
+  label: string,
+  active: boolean,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _tags: string[] | undefined
+): Promise<null | WebsiteRecord> {
+  const days = Math.floor(periodicity / (24 * 60))
+  periodicity %= 24 * 60
+  const hours = Math.floor(periodicity / 60)
+  periodicity %= 60
+  const minutes = periodicity
+  const record: WebsiteRecord = {
+    id: id,
+    url: url,
+    boundaryRegExp: regExp,
+    label: label,
+    active: active,
+    periodicityMinute: minutes,
+    periodicityHour: hours,
+    periodicityDay: days,
+    tags: [],
+  }
+  console.log(record)
+
   const response = await fetch(`./api/WebsiteRecords/${id}`, {
     method: 'PUT',
     headers: {
@@ -83,7 +117,8 @@ export async function updateRecord(
     },
     body: JSON.stringify(record),
   })
-  return response.ok
+  if (response.ok) return record
+  return null
 }
 
 export async function deleteRecord(id: number): Promise<boolean> {

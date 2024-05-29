@@ -5,8 +5,8 @@ import {
   RECORDS_PER_PAGE,
   RecordsContext,
 } from './SiteManagementContext'
-import { WebsiteRecord } from '../services/website-records'
-import { DeleteRecordButton } from './RecordButtons'
+import { periodicityToString, WebsiteRecord } from '../services/website-records'
+import { DeleteRecordButton, ModifyRecordButton } from './RecordButtons'
 
 interface TableRowProps {
   record: WebsiteRecord
@@ -17,15 +17,6 @@ function TableRow({ record, counter }: TableRowProps) {
   const { pageNumber } = useContext(PaginationContext)
   const tags = record.tags?.map((tag) => tag.name)
 
-  function periodicityToString(day: number, hour: number, minute: number) {
-    function addLeadingZero(x: number) {
-      if (x < 10) return '0' + x.toString()
-      else return x.toString()
-    }
-    return (
-      day.toString() + ':' + addLeadingZero(hour) + ':' + addLeadingZero(minute)
-    )
-  }
   return (
     <Table.Row
       hidden={Math.floor(counter / RECORDS_PER_PAGE) !== pageNumber - 1}
@@ -47,6 +38,9 @@ function TableRow({ record, counter }: TableRowProps) {
       <Table.Cell>
         <DeleteRecordButton recordId={record.id} />
       </Table.Cell>
+      <Table.Cell>
+        <ModifyRecordButton recordId={record.id} />
+      </Table.Cell>
     </Table.Row>
   )
 }
@@ -60,6 +54,7 @@ function WebsiteRecordTable() {
   const { pageNumber, setPageNumber, maxPage, setMaxPage } =
     useContext(PaginationContext)
 
+  // remove this later
   console.log(records)
 
   const header = (
