@@ -93,7 +93,7 @@ function WebsiteRecordTable() {
   }
 
   useEffect(() => {
-    setMaxPage(Math.ceil(body.length / RECORDS_PER_PAGE))
+    setMaxPage(Math.max(Math.ceil(body.length / RECORDS_PER_PAGE), 1))
     if (pageNumber > maxPage) setPageNumber(pageNumber - 1)
   })
 
