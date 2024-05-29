@@ -17,15 +17,28 @@ function TableRow({ record, counter }: TableRowProps) {
   const { pageNumber } = useContext(PaginationContext)
   const tags = record.tags?.map((tag) => tag.name)
 
+  function periodicityToString(day: number, hour: number, minute: number) {
+    function addLeadingZero(x: number) {
+      if (x < 10) return '0' + x.toString()
+      else return x.toString()
+    }
+    return (
+      day.toString() + ':' + addLeadingZero(hour) + ':' + addLeadingZero(minute)
+    )
+  }
   return (
     <Table.Row
       hidden={Math.floor(counter / RECORDS_PER_PAGE) !== pageNumber - 1}
     >
       <Table.Cell>{record.url}</Table.Cell>
       <Table.Cell>{record.boundaryRegExp}</Table.Cell>
-      <Table.Cell>{record.periodicityDay}</Table.Cell>
-      <Table.Cell>{record.periodicityHour}</Table.Cell>
-      <Table.Cell>{record.periodicityMinute}</Table.Cell>
+      <Table.Cell>
+        {periodicityToString(
+          record.periodicityDay,
+          record.periodicityHour,
+          record.periodicityMinute
+        )}
+      </Table.Cell>
       <Table.Cell>{record.label}</Table.Cell>
       {record.active !== undefined && (
         <Table.Cell>{record.active ? 'active' : 'inactive'}</Table.Cell>
@@ -49,15 +62,23 @@ function WebsiteRecordTable() {
 
   console.log(records)
 
-  const header = []
-  for (const property in records[0]) {
-    if (property !== 'id')
-      header.push(
-        <Table.ColumnHeaderCell key={property}>
-          {property}
-        </Table.ColumnHeaderCell>
-      )
-  }
+  const header = (
+    <>
+      <Table.ColumnHeaderCell>URL</Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell>
+        Boundary Regular Expression
+      </Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell>Periodicity (d:hh:mm)</Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell>Label</Table.ColumnHeaderCell>
+      {records[0].active !== undefined && (
+        <Table.ColumnHeaderCell>Active</Table.ColumnHeaderCell>
+      )}
+      {false && ( // prepare for future
+        <Table.ColumnHeaderCell>Last execution</Table.ColumnHeaderCell>
+      )}
+      <Table.ColumnHeaderCell>Tags</Table.ColumnHeaderCell>
+    </>
+  )
 
   function filterRecord(r: WebsiteRecord) {
     return urlFilter(r) && labelFilter(r) && tagFilter(r)
