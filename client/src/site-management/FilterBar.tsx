@@ -23,7 +23,7 @@ function FilterBar() {
   const { setUrlFilter, setLabelFilter, setTagFilter } =
     useContext(RecordsContext)
 
-  function stringPrefix(str: string | undefined, input: HTMLInputElement) {
+  function stringIncludes(str: string | undefined, input: HTMLInputElement) {
     if (input.value === '') return true
     if (str === undefined || str === null) return false
     return str.includes(input.value)
@@ -31,13 +31,13 @@ function FilterBar() {
 
   function changeUrlFilter(event: FormEvent<HTMLInputElement>) {
     setUrlFilter(() => (r: WebsiteRecord) => {
-      return stringPrefix(r.url, event.target as HTMLInputElement)
+      return stringIncludes(r.url, event.target as HTMLInputElement)
     })
   }
 
   function changeLabelFilter(event: FormEvent<HTMLInputElement>) {
     setLabelFilter(() => (r: WebsiteRecord) => {
-      return stringPrefix(r.label, event.target as HTMLInputElement)
+      return stringIncludes(r.label, event.target as HTMLInputElement)
     })
   }
 
@@ -49,7 +49,10 @@ function FilterBar() {
       console.log(r.tags)
       let accumulator = true
       for (const tag of r.tags)
-        accumulator &&= stringPrefix(tag.name, event.target as HTMLInputElement)
+        accumulator &&= stringIncludes(
+          tag.name,
+          event.target as HTMLInputElement
+        )
       return accumulator
     })
   }
