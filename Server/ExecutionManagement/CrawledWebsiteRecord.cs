@@ -1,22 +1,13 @@
+using WebCrawler.Server.SiteManagement.Models;
+
 namespace WebCrawler.Server.ExecutionManagement
 {
     public class CrawledWebsiteRecord
     {
-        public Uri Url { get; }
-        public DateTime CrawlTime { get; }
-        public string? Title { get; }
-        public List<Uri> Links { get; }
-
-        public CrawledWebsiteRecord(
-            Uri url,
-            DateTime crawlTime,
-            string? title,
-            List<Uri> links)
-        {
-            Url = url;
-            CrawlTime = crawlTime;
-            Title = title;
-            Links = links;
-        }
+        public Uri? Url { get; set; }
+        public DateTime? CrawlTime { get; set; }
+        public string? Title { get; set; }
+        public IEnumerable<Uri>? Links { get; set; }
+        public WebsiteRecord? Origin { get; set; }
     }
 }

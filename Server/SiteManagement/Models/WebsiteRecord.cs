@@ -15,28 +15,40 @@ namespace WebCrawler.Server.SiteManagement.Models
         public string? Label { get; set; }
         public bool Active { get; set; }
         public IEnumerable<Tag>? Tags { get; set; }
+        public IEnumerable<CrawledWebsiteRecord>? CrawledWebsites { get; set; }
+
+        // IMPORTANT: Executions should be sorted from latest (closest to the current time) to earliest
+        public IEnumerable<ExecutionRecord>? Executions { get; set; }
+
+        #region DynamicGetters
 
         public TimeSpan Periodicity => new TimeSpan(PeriodicityDay, PeriodicityHour, PeriodicityMinute, 0);
 
-        public bool NeedsCrawling {
+        public ExecutionRecord? LastExecution => Executions?.FirstOrDefault();
+
+        public bool NeedsCrawling
+        {
             get
             {
                 if (!Active)
                 {
                     return false;
                 }
-                var lastExecution = Executions!.LastOrDefault();
+
+                var lastExecution = LastExecution;
+
                 if (lastExecution == null)
                 {
                     return true;
                 }
-                return lastExecution.Status != Execution.ExecutionStatus.InProgress &&
+
+                return lastExecution.Status != ExecutionRecord.ExecutionStatus.InProgress &&
                     lastExecution.EndTime + Periodicity < DateTime.Now;
             }
         }
 
         public Regex BoundaryAsRegex => new Regex('^' + BoundaryRegExp! + '$');
-        public IEnumerable<CrawledWebsiteRecord>? CrawledWebsites { get; set; }
-        public IList<Execution>? Executions { get; set; }
     }
+
+    #endregion
 }

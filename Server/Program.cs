@@ -9,8 +9,6 @@ namespace WebCrawler.Server
     {
         private static void Main(string[] args)
         {
-            var executor = new Executor();
-
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
@@ -22,6 +20,8 @@ namespace WebCrawler.Server
             {
                 options.UseNpgsql(builder.Configuration.GetConnectionString("SiteManagementDbContext"));
             });
+
+            var executor = new Executor(builder.Configuration.GetConnectionString("SiteManagementDbContext"));
 
             var app = builder.Build();
 

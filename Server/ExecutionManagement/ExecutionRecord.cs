@@ -2,16 +2,15 @@ using WebCrawler.Server.SiteManagement.Models;
 
 namespace WebCrawler.Server.ExecutionManagement
 {
-    public sealed class Execution
+    public sealed class ExecutionRecord
 
     {
         public enum ExecutionStatus
         {
             InProgress,
-
             Success,
             ServerError,
-            // ... add as needed
+            // ... add more as needed
         }
 
         public WebsiteRecord Website { get; set; }
@@ -20,13 +19,14 @@ namespace WebCrawler.Server.ExecutionManagement
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
 
-        public Execution(
+        public ExecutionRecord(
             WebsiteRecord website,
             int sitesCrawled,
             DateTime startTime,
             DateTime endTime,
             ExecutionStatus status = ExecutionStatus.Success
-        ) {
+        )
+        {
             Website = website;
             Status = status;
             SitesCrawled = sitesCrawled;

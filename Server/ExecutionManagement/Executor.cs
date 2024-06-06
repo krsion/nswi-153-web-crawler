@@ -1,49 +1,73 @@
 using WebCrawler.Server.SiteManagement.Models;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 
 namespace WebCrawler.Server.ExecutionManagement
 {
-    // TODO: handle possible race conditions
     public class Executor
     {
-        volatile bool terminate;
-        static readonly HttpClient httpClient = new HttpClient();
-        static readonly Regex titleRegex = new Regex("<title>([^<>]*)</title>");
-        static readonly Regex linkRegex = new Regex("<a[^>]*href=\"(.*)\"[^>]*>");
+        static readonly HttpClient HttpClient = new();
+        static readonly Regex TitleRegex = new("<title>([^<>]*)</title>");
+        static readonly Regex LinkRegex = new("<a[^>]*href=\"(.*)\"[^>]*>");
 
-        public void Launch()
+        readonly string? _connectionString;
+        volatile bool _terminate;
+
+        // TODO: DBContext is not thread safe ( https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/ )
+        // and fits a single unit of work, so instead probably get a factory and create one context for each crawl
+        public Executor(string? connectionString)
         {
-            terminate = false;
-            new Thread(() =>
-            {
-                while (!terminate)
-                {
-
-                    // TODO: get the website records from db or memory or something
-                    foreach (WebsiteRecord website in new List<WebsiteRecord>()) {
-                        if (!website.NeedsCrawling)
-                        {
-                            continue;
-                        }
-                        _ = ExecuteCrawl(website);
-                    }
-                    Thread.Sleep(10_000);
-                }
-            }).Start();
+            _connectionString = connectionString;
         }
 
-        public void Terminate() => terminate = true;
+        // TODO: make context local
+        public async void Launch()
+        {
+            _terminate = false;
+
+            while (!_terminate)
+            {
+                using var tx = await _context.Database.BeginTransactionAsync();
+
+                var toCrawl = from record in _context.WebsiteRecords
+                              where record.NeedsCrawling
+                              select record;
+
+                foreach (WebsiteRecord website in toCrawl)
+                {
+                    var startTime = DateTime.Now;
+                    var execution = new ExecutionRecord(website, 0, startTime, default, ExecutionRecord.ExecutionStatus.InProgress);
+                    website.Executions = website.Executions?.Prepend(execution) ?? [execution];
+                    _context.Entry(website).State = EntityState.Modified;
+                }
+
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                foreach (WebsiteRecord website in toCrawl)
+                {
+                    _ = ExecuteCrawl(website);
+                }
+
+                Thread.Sleep(1_000);
+            }
+        }
+
+        public void Terminate()
+        {
+            _terminate = true;
+        }
 
         static string? GetTitle(string htmlContent)
         {
-            var match = titleRegex.Match(htmlContent);
+            var match = TitleRegex.Match(htmlContent);
             return match.Captures.FirstOrDefault()?.Value;
         }
 
         static List<Uri> GetUrls(string htmlContent)
         {
-            List<Uri> urls = new List<Uri>();
-            var match = linkRegex.Match(htmlContent);
+            List<Uri> urls = [];
+            var match = LinkRegex.Match(htmlContent);
             while (match.Success)
             {
                 var urlString = match.Captures.First().Value;
@@ -53,9 +77,10 @@ namespace WebCrawler.Server.ExecutionManagement
             return urls;
         }
 
-        static async Task<CrawledWebsiteRecord> CrawlWebsite(WebsiteRecord website, Uri url, HashSet<Uri> crawledSiteUrls, Queue<Uri> toCrawl)
+        static async Task<CrawledWebsiteRecord> CrawlWebsite(
+            WebsiteRecord website, Uri url, HashSet<Uri> crawledSiteUrls, Queue<Uri> toCrawl)
         {
-            var html = await (await httpClient.GetAsync(website.Url)).Content.ReadAsStringAsync();
+            var html = await (await HttpClient.GetAsync(website.Url)).Content.ReadAsStringAsync();
             var title = GetTitle(html);
             var urls = GetUrls(html);
 
@@ -66,19 +91,19 @@ namespace WebCrawler.Server.ExecutionManagement
                 toCrawl.Enqueue(urlToCrawl);
             }
 
-            return new CrawledWebsiteRecord(
-                url,
-                DateTime.Now,
-                title,
-                urls
-            );
+            return new CrawledWebsiteRecord
+            {
+                Url = url,
+                CrawlTime = DateTime.Now,
+                Title = title,
+                Links = urls,
+                Origin = website
+            };
         }
 
-        static async Task ExecuteCrawl(WebsiteRecord website)
+        async Task ExecuteCrawl(WebsiteRecord website)
         {
-            var startTime = DateTime.Now;
-            var execution = new Execution(website, 0, startTime, default, Execution.ExecutionStatus.InProgress);
-            website.Executions!.Add(execution);
+            var execution = website.LastExecution!;
 
             List<CrawledWebsiteRecord> crawledWebsites = new List<CrawledWebsiteRecord>();
             HashSet<Uri> crawledSiteUrls = new HashSet<Uri>();
@@ -94,7 +119,23 @@ namespace WebCrawler.Server.ExecutionManagement
             website.CrawledWebsites = crawledWebsites;
             execution.SitesCrawled = crawledWebsites.Count;
             execution.EndTime = DateTime.Now;
-            execution.Status = Execution.ExecutionStatus.Success;
+            execution.Status = ExecutionRecord.ExecutionStatus.Success;
+
+            _context.Entry(website).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // if the record still exists, rethrow, otherwise ignore it
+                // (we at worst wasted an execution on a deleted record)
+                if (_context.WebsiteRecords.Any(e => e.Id == website.Id))
+                {
+                    throw;
+                }
+            }
         }
     }
 }
