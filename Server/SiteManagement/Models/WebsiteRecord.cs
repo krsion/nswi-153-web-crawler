@@ -13,42 +13,35 @@ namespace WebCrawler.Server.SiteManagement.Models
         public int PeriodicityHour { get; set; }
         public int PeriodicityDay { get; set; }
         public string? Label { get; set; }
-        public bool Active { get; set; }
+        public bool IsActive { get; set; }
         public IEnumerable<Tag>? Tags { get; set; }
-        public IEnumerable<CrawledWebsiteRecord>? CrawledWebsites { get; set; }
-
-        // IMPORTANT: Executions should be sorted from latest (closest to the current time) to earliest
-        public IEnumerable<ExecutionRecord>? Executions { get; set; }
+        public ICollection<CrawledWebsite> CrawledWebsites { get; } = new List<CrawledWebsite>();
+        public ICollection<Execution> Executions { get; } = new List<Execution>();
 
         #region DynamicGetters
 
-        public TimeSpan Periodicity => new TimeSpan(PeriodicityDay, PeriodicityHour, PeriodicityMinute, 0);
+        public static TimeSpan GetPeriodicity(WebsiteRecord record) =>
+            new(record.PeriodicityDay, record.PeriodicityHour, record.PeriodicityMinute, 0);
 
-        public ExecutionRecord? LastExecution => Executions?.FirstOrDefault();
+        public static Execution? GetLastExecution(WebsiteRecord record) =>
+            record.Executions?.OrderByDescending(e => e.StartTime).FirstOrDefault();
 
-        public bool NeedsCrawling
+        public static bool NeedsCrawling(WebsiteRecord record)
         {
-            get
-            {
-                if (!Active)
-                {
-                    return false;
-                }
+            if (!record.IsActive) {  return false; }
 
-                var lastExecution = LastExecution;
+            var lastExecution = GetLastExecution(record);
 
-                if (lastExecution == null)
-                {
-                    return true;
-                }
+            if (lastExecution == null) { return true; }
 
-                return lastExecution.Status != ExecutionRecord.ExecutionStatus.InProgress &&
-                    lastExecution.EndTime + Periodicity < DateTime.Now;
-            }
+            if (lastExecution.Status == Execution.ExecutionStatus.InProgress) { return false; }
+
+            return lastExecution.EndTime + GetPeriodicity(record) < DateTime.UtcNow;
         }
 
-        public Regex BoundaryAsRegex => new Regex('^' + BoundaryRegExp! + '$');
-    }
+        public static Regex GetBoundaryRegex(WebsiteRecord record) =>
+            new('^' + record.BoundaryRegExp! + '$');
 
-    #endregion
+        #endregion
+    }
 }

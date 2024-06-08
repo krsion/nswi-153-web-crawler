@@ -1,3 +1,5 @@
+// #define TEST_EXECUTOR
+
 using Microsoft.EntityFrameworkCore;
 
 using WebCrawler.Server.ExecutionManagement;
@@ -16,12 +18,16 @@ namespace WebCrawler.Server
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
-            builder.Services.AddDbContext<SiteManagementDbContext>(options =>
+
+            Action<DbContextOptionsBuilder> ConfigureOptions = options =>
             {
                 options.UseNpgsql(builder.Configuration.GetConnectionString("SiteManagementDbContext"));
-            });
+            };
 
-            var executor = new Executor(builder.Configuration.GetConnectionString("SiteManagementDbContext"));
+            builder.Services.AddDbContext<SiteManagementDbContext>(ConfigureOptions);
+            var optBuilder = new DbContextOptionsBuilder<SiteManagementDbContext>();
+            ConfigureOptions(optBuilder);
+            var executor = new Executor(optBuilder.Options);
 
             var app = builder.Build();
 
@@ -36,6 +42,11 @@ namespace WebCrawler.Server
             app.MapControllers();
 
             executor.Launch();
+
+#if TEST_EXECUTOR
+            ExecutorTest.RunTest(optBuilder.Options);
+#endif
+
             app.Run();
         }
     }

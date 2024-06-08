@@ -1,56 +1,99 @@
-using WebCrawler.Server.SiteManagement.Models;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+
 using Microsoft.EntityFrameworkCore;
+
+using WebCrawler.Server.SiteManagement.Models;
 
 namespace WebCrawler.Server.ExecutionManagement
 {
     public class Executor
     {
-        static readonly HttpClient HttpClient = new();
+        // temporary method for debugging
+        static void Log(string message)
+        {
+#pragma warning disable CA1305 // Specify IFormatProvider
+            Console.WriteLine(DateTime.Now.ToString("HH:mm:ss") + " - Executor: " + message);
+#pragma warning restore CA1305 // Specify IFormatProvider
+        }
+
+        static readonly HttpClient Http;
         static readonly Regex TitleRegex = new("<title>([^<>]*)</title>");
         static readonly Regex LinkRegex = new("<a[^>]*href=\"(.*)\"[^>]*>");
 
-        readonly string? _connectionString;
-        volatile bool _terminate;
-
-        // TODO: DBContext is not thread safe ( https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/ )
-        // and fits a single unit of work, so instead probably get a factory and create one context for each crawl
-        public Executor(string? connectionString)
+        static Executor()
         {
-            _connectionString = connectionString;
+            HttpClientHandler h = new HttpClientHandler();
+            h.AllowAutoRedirect = false;
+            Http = new HttpClient(h);
         }
 
-        // TODO: make context local
+        readonly DbContextOptions<SiteManagementDbContext> _options;
+        volatile bool _terminate;
+
+        public Executor(DbContextOptions<SiteManagementDbContext> options)
+        {
+            _options = options;
+        }
+
+        public SiteManagementDbContext CreateContext()
+        {
+            return new SiteManagementDbContext(_options);
+        }
+
+        public async void CleanUpUnfinishedExecutions()
+        {
+            using var context = CreateContext();
+            foreach (var r in context.Executions.Where(e => e.Status == Execution.ExecutionStatus.InProgress))
+            {
+                context.Executions.Remove(r);
+            }
+            await context.SaveChangesAsync();
+        }
+
         public async void Launch()
         {
-            _terminate = false;
+            CleanUpUnfinishedExecutions();
 
-            while (!_terminate)
+            for (_terminate = false; !_terminate; await Task.Delay(3_000))
             {
-                using var tx = await _context.Database.BeginTransactionAsync();
+                using var context = CreateContext();
+                using var tx = await context.Database.BeginTransactionAsync();
 
-                var toCrawl = from record in _context.WebsiteRecords
-                              where record.NeedsCrawling
-                              select record;
+                var toCrawl0 = context.WebsiteRecords
+                    .Include(record => record.Executions)
+                    .ToList();
 
-                foreach (WebsiteRecord website in toCrawl)
+                var toCrawl = toCrawl0
+                    .Where(WebsiteRecord.NeedsCrawling)
+                    .ToList(); // list conversion is important for multiple enumeration
+
+                var executions = new Execution[toCrawl.Count];
+
+                for (int i = 0; i < toCrawl.Count; i++)
                 {
-                    var startTime = DateTime.Now;
-                    var execution = new ExecutionRecord(website, 0, startTime, default, ExecutionRecord.ExecutionStatus.InProgress);
-                    website.Executions = website.Executions?.Prepend(execution) ?? [execution];
-                    _context.Entry(website).State = EntityState.Modified;
+                    var execution = new Execution
+                    {
+                        Website = toCrawl[i],
+                        StartTime = DateTime.UtcNow,
+                        EndTime = default,
+                        SitesCrawled = 0,
+                        Status = Execution.ExecutionStatus.InProgress
+                    };
+                    context.Executions.Add(execution);
+                    executions[i] = execution;
                 }
 
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
                 await tx.CommitAsync();
 
-                foreach (WebsiteRecord website in toCrawl)
+                for (int i = 0; i < toCrawl.Count; i++)
                 {
-                    _ = ExecuteCrawl(website);
+                    _ = ExecuteCrawl(toCrawl[i].Id, executions[i].Id);
                 }
-
-                Thread.Sleep(1_000);
             }
+
+            Log("Terminating...");
         }
 
         public void Terminate()
@@ -61,81 +104,110 @@ namespace WebCrawler.Server.ExecutionManagement
         static string? GetTitle(string htmlContent)
         {
             var match = TitleRegex.Match(htmlContent);
-            return match.Captures.FirstOrDefault()?.Value;
+            return match.Groups[1].Value;
         }
 
-        static List<Uri> GetUrls(string htmlContent)
+        static List<Uri> GetUrls(string htmlContent, Uri originalUrl)
         {
             List<Uri> urls = [];
             var match = LinkRegex.Match(htmlContent);
             while (match.Success)
             {
-                var urlString = match.Captures.First().Value;
-                urls.Add(new Uri(urlString));
+                var urlString = match.Groups[1].Value;
+                var newUri = new Uri(originalUrl, urlString);
+                var procUri = new Uri(newUri.GetLeftPart(UriPartial.Path));
+                urls.Add(procUri);
                 match = match.NextMatch();
             }
             return urls;
         }
 
-        static async Task<CrawledWebsiteRecord> CrawlWebsite(
-            WebsiteRecord website, Uri url, HashSet<Uri> crawledSiteUrls, Queue<Uri> toCrawl)
+        static async Task<CrawledWebsite> CrawlWebsite(
+            SiteManagementDbContext context, WebsiteRecord website, Uri url, HashSet<Uri> crawledSiteUrls, Queue<Uri> toCrawl)
         {
-            var html = await (await HttpClient.GetAsync(website.Url)).Content.ReadAsStringAsync();
+            using var response = await Http.GetAsync(url);
+            var html = await response.Content.ReadAsStringAsync();
             var title = GetTitle(html);
-            var urls = GetUrls(html);
+            var links = GetUrls(html, url);
 
-            Regex crawlRegex = website.BoundaryAsRegex;
-            foreach (var urlToCrawl in urls.Where(u => crawlRegex.IsMatch(u.ToString()) && !crawledSiteUrls.Contains(u)))
+            Regex crawlRegex = WebsiteRecord.GetBoundaryRegex(website);
+            foreach (var urlToCrawl in links.Where(u => crawlRegex.IsMatch(u.ToString()) && !crawledSiteUrls.Contains(u)))
             {
                 crawledSiteUrls.Add(urlToCrawl);
                 toCrawl.Enqueue(urlToCrawl);
             }
 
-            return new CrawledWebsiteRecord
+            var crawled = new CrawledWebsite
             {
                 Url = url,
-                CrawlTime = DateTime.Now,
+                CrawlTime = DateTime.UtcNow,
                 Title = title,
-                Links = urls,
                 Origin = website
             };
+            await context.CrawledWebsites.AddAsync(crawled);
+            foreach (var l in links)
+            {
+                await context.WebsiteLinks.AddAsync(new WebsiteLink
+                {
+                    CrawledWebsite = crawled,
+                    Destination = l,
+                });
+            }
+            return crawled;
         }
 
-        async Task ExecuteCrawl(WebsiteRecord website)
+        async Task ExecuteCrawl(int websiteId, int executionId)
         {
-            var execution = website.LastExecution!;
+            using var context = new SiteManagementDbContext(_options);
+            var website = await context.WebsiteRecords.FindAsync(websiteId);
+            var execution = await context.Executions.FindAsync(executionId);
 
-            List<CrawledWebsiteRecord> crawledWebsites = new List<CrawledWebsiteRecord>();
-            HashSet<Uri> crawledSiteUrls = new HashSet<Uri>();
-            Queue<Uri> toCrawl = new Queue<Uri>();
+            if (website == null || execution == null) { return; }
+            Log("Crawling from " + website.Url);
+
+            var previousData = context.CrawledWebsites.Where(w => w.OriginId == websiteId);
+            foreach (var w in previousData)
+            {
+                context.Remove(w);
+            }
+
+            var crawledSiteUrls = new HashSet<Uri>();
+            var toCrawl = new Queue<Uri>();
+            var sitesCrawled = 0;
+
             toCrawl.Enqueue(website.Url!);
+            crawledSiteUrls.Add(website.Url!);
 
             while (toCrawl.Count > 0)
             {
-                var crawledRecord = await CrawlWebsite(website, toCrawl.Dequeue(), crawledSiteUrls, toCrawl);
-                crawledWebsites.Add(crawledRecord);
+                var cUrl = toCrawl.Dequeue();
+                Log("- " + website.Url + " --> " + cUrl);
+                await CrawlWebsite(context, website, cUrl, crawledSiteUrls, toCrawl);
+                sitesCrawled++;
             }
 
-            website.CrawledWebsites = crawledWebsites;
-            execution.SitesCrawled = crawledWebsites.Count;
-            execution.EndTime = DateTime.Now;
-            execution.Status = ExecutionRecord.ExecutionStatus.Success;
+            execution.SitesCrawled = sitesCrawled;
+            execution.EndTime = DateTime.UtcNow;
+            execution.Status = Execution.ExecutionStatus.Success;
 
-            _context.Entry(website).State = EntityState.Modified;
+            context.Entry(website).State = EntityState.Modified;
+            context.Entry(execution).State = EntityState.Modified;
 
             try
             {
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
             {
-                // if the record still exists, rethrow, otherwise ignore it
-                // (we at worst wasted an execution on a deleted record)
-                if (_context.WebsiteRecords.Any(e => e.Id == website.Id))
+                // if the website and execution still exist, rethrow, otherwise
+                // ignore it (we at worst wasted an execution on a deleted record)
+                if (context.WebsiteRecords.Any(e => e.Id == website.Id) && context.Executions.Any(e => e.Id == executionId))
                 {
                     throw;
                 }
             }
+
+            Log("Finished " + website.Url);
         }
     }
 }
