@@ -65,7 +65,7 @@ function WebsiteRecordTable() {
       </Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>Periodicity (d:hh:mm)</Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>Label</Table.ColumnHeaderCell>
-      {records[0].active !== undefined && (
+      {records.length > 0 && records[0].active !== undefined && (
         <Table.ColumnHeaderCell>Active</Table.ColumnHeaderCell>
       )}
       {false && ( // prepare for future
