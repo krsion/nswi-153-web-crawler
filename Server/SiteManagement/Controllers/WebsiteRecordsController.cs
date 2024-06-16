@@ -33,7 +33,12 @@ namespace Server.SiteManagement.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<WebsiteRecord>> GetWebsiteRecord(int id)
         {
-            var websiteRecord = await _context.WebsiteRecords.FindAsync(id);
+            // var websiteRecord = await _context.WebsiteRecords.FindAsync(id);
+            var websiteRecord = await _context.WebsiteRecords
+                // .Include(r => r.CrawledWebsites)
+                .Include(r => r.Executions)
+                .Where(r => r.Id == id)
+                .FirstOrDefaultAsync();
 
             if (websiteRecord == null)
             {

@@ -1,3 +1,7 @@
+using System.Text.RegularExpressions;
+
+using WebCrawler.Server.ExecutionManagement;
+
 namespace WebCrawler.Server.SiteManagement.Models
 {
     public class WebsiteRecord
@@ -9,6 +13,35 @@ namespace WebCrawler.Server.SiteManagement.Models
         public int PeriodicityHour { get; set; }
         public int PeriodicityDay { get; set; }
         public string? Label { get; set; }
+        public bool IsActive { get; set; }
         public IEnumerable<Tag>? Tags { get; set; }
+        public ICollection<CrawledWebsite> CrawledWebsites { get; } = new List<CrawledWebsite>();
+        public ICollection<Execution> Executions { get; } = new List<Execution>();
+
+        #region DynamicGetters
+
+        public static TimeSpan GetPeriodicity(WebsiteRecord record) =>
+            new(record.PeriodicityDay, record.PeriodicityHour, record.PeriodicityMinute, 0);
+
+        public static Execution? GetLastExecution(WebsiteRecord record) =>
+            record.Executions?.OrderByDescending(e => e.StartTime).FirstOrDefault();
+
+        public static bool NeedsCrawling(WebsiteRecord record)
+        {
+            if (!record.IsActive) {  return false; }
+
+            var lastExecution = GetLastExecution(record);
+
+            if (lastExecution == null) { return true; }
+
+            if (lastExecution.Status == Execution.ExecutionStatus.InProgress) { return false; }
+
+            return lastExecution.EndTime + GetPeriodicity(record) < DateTime.UtcNow;
+        }
+
+        public static Regex GetBoundaryRegex(WebsiteRecord record) =>
+            new('^' + record.BoundaryRegExp! + '$');
+
+        #endregion
     }
 }

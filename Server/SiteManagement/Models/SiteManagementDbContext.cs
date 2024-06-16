@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
+using WebCrawler.Server.ExecutionManagement;
+
 namespace WebCrawler.Server.SiteManagement.Models
 {
     public class SiteManagementDbContext : DbContext
@@ -9,6 +11,9 @@ namespace WebCrawler.Server.SiteManagement.Models
         { }
 
         public DbSet<WebsiteRecord> WebsiteRecords { get; set; }
+        public DbSet<Execution> Executions { get; set; }
+        public DbSet<CrawledWebsite> CrawledWebsites { get; set; }
+        public DbSet<WebsiteLink> WebsiteLinks { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
