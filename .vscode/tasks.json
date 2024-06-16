@@ -7,7 +7,7 @@
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/server/Server.sln",
+        "${workspaceFolder}/Server/Server.sln",
         "/property:GenerateFullPaths=true",
         "/consoleloggerparameters:NoSummary;ForceNoAlign"
       ],
@@ -19,7 +19,7 @@
       "type": "process",
       "args": [
         "publish",
-        "${workspaceFolder}/server/Server.sln",
+        "${workspaceFolder}/Server/Server.sln",
         "/property:GenerateFullPaths=true",
         "/consoleloggerparameters:NoSummary;ForceNoAlign"
       ],
@@ -33,32 +33,36 @@
         "watch",
         "run",
         "--project",
-        "${workspaceFolder}/server/Server.sln"
+        "${workspaceFolder}/Server/Server.sln"
       ],
       "problemMatcher": "$msCompile"
     },
     {
       "type": "docker-build",
       "label": "docker-build: debug",
-      "dependsOn": ["build"],
+      "dependsOn": [
+        "build"
+      ],
       "dockerBuild": {
         "tag": "nswi153webcrawler:dev",
         "target": "base",
-        "dockerfile": "${workspaceFolder}/server/Server/Dockerfile",
+        "dockerfile": "${workspaceFolder}/Server/Dockerfile",
         "context": "${workspaceFolder}",
         "pull": true
       },
       "netCore": {
-        "appProject": "${workspaceFolder}/server/Server/Server.csproj"
+        "appProject": "${workspaceFolder}/Server/Server.csproj"
       }
     },
     {
       "type": "docker-build",
       "label": "docker-build: release",
-      "dependsOn": ["build"],
+      "dependsOn": [
+        "build"
+      ],
       "dockerBuild": {
         "tag": "nswi153webcrawler:latest",
-        "dockerfile": "${workspaceFolder}/server/Server/Dockerfile",
+        "dockerfile": "${workspaceFolder}/Server/Dockerfile",
         "context": "${workspaceFolder}",
         "platform": {
           "os": "linux",
@@ -67,26 +71,30 @@
         "pull": true
       },
       "netCore": {
-        "appProject": "${workspaceFolder}/server/Server/Server.csproj"
+        "appProject": "${workspaceFolder}/Server/Server.csproj"
       }
     },
     {
       "type": "docker-run",
       "label": "docker-run: debug",
-      "dependsOn": ["docker-build: debug"],
+      "dependsOn": [
+        "docker-build: debug"
+      ],
       "dockerRun": {},
       "netCore": {
-        "appProject": "${workspaceFolder}/server/Server/Server.csproj",
+        "appProject": "${workspaceFolder}/Server/Server.csproj",
         "enableDebugging": true
       }
     },
     {
       "type": "docker-run",
       "label": "docker-run: release",
-      "dependsOn": ["docker-build: release"],
+      "dependsOn": [
+        "docker-build: release"
+      ],
       "dockerRun": {},
       "netCore": {
-        "appProject": "${workspaceFolder}/server/Server/Server.csproj"
+        "appProject": "${workspaceFolder}/Server/Server.csproj"
       }
     }
   ]

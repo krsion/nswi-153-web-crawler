@@ -1,0 +1,129 @@
+interface Tag {
+  id: number
+  name?: string
+  websiteRecords?: []
+}
+
+/*enum ExecutionStatus {
+  InProgress,
+  Success,
+  ServerError
+}*/
+
+export interface WebsiteRecord {
+  id: number
+  url: string
+  boundaryRegExp?: string
+  periodicityDay: number
+  periodicityHour: number
+  periodicityMinute: number
+  label?: string
+  active: boolean
+  tags?: Tag[]
+}
+
+export function periodicityToString(day: number, hour: number, minute: number) {
+  function addLeadingZero(x: number) {
+    if (x < 10) return '0' + x.toString()
+    else return x.toString()
+  }
+  return (
+    day.toString() + ':' + addLeadingZero(hour) + ':' + addLeadingZero(minute)
+  )
+}
+
+// probably won't need this
+/*interface WebsiteRecordView {
+  Record: WebsiteRecord,
+  LastExecutionTime: number,
+  LastExecutionStatus: ExecutionStatus
+}*/
+
+export async function getAllRecords(): Promise<WebsiteRecord[]> {
+  const response = await fetch('./api/WebsiteRecords')
+  const data = await response.json()
+  return data
+}
+
+export async function addRecord(
+  url: string,
+  regExp: string,
+  periodicity: number,
+  label: string,
+  active: boolean,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _tags: string[] | undefined
+): Promise<null | WebsiteRecord> {
+  // TO DO: parse periodicity, figure out how to send tags data, check if sending data correctly
+  const days = Math.floor(periodicity / (24 * 60))
+  periodicity %= 24 * 60
+  const hours = Math.floor(periodicity / 60)
+  periodicity %= 60
+  const minutes = periodicity
+  const record: WebsiteRecord = {
+    id: 0,
+    url: url,
+    boundaryRegExp: regExp,
+    label: label,
+    active: active,
+    periodicityMinute: minutes,
+    periodicityHour: hours,
+    periodicityDay: days,
+    tags: [],
+  }
+  const response = await fetch('./api/WebsiteRecords', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(record),
+  })
+  if (response.ok) return response.json()
+  return null
+}
+
+export async function updateRecord(
+  id: number,
+  url: string,
+  regExp: string,
+  periodicity: number,
+  label: string,
+  active: boolean,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _tags: string[] | undefined
+): Promise<null | WebsiteRecord> {
+  const days = Math.floor(periodicity / (24 * 60))
+  periodicity %= 24 * 60
+  const hours = Math.floor(periodicity / 60)
+  periodicity %= 60
+  const minutes = periodicity
+  const record: WebsiteRecord = {
+    id: id,
+    url: url,
+    boundaryRegExp: regExp,
+    label: label,
+    active: active,
+    periodicityMinute: minutes,
+    periodicityHour: hours,
+    periodicityDay: days,
+    tags: [],
+  }
+  console.log(record)
+
+  const response = await fetch(`./api/WebsiteRecords/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(record),
+  })
+  if (response.ok) return record
+  return null
+}
+
+export async function deleteRecord(id: number): Promise<boolean> {
+  const response = await fetch(`./api/WebsiteRecords/${id}`, {
+    method: 'DELETE',
+  })
+  return response.ok
+}

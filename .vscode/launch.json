@@ -10,7 +10,7 @@
       "request": "launch",
       "preLaunchTask": "docker-run: debug",
       "netCore": {
-        "appProject": "${workspaceFolder}/server/Server/Server.csproj"
+        "appProject": "${workspaceFolder}/Server/Server.csproj"
       }
     }
   ]
