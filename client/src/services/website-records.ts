@@ -4,22 +4,29 @@ interface Tag {
   websiteRecords?: []
 }
 
-/*enum ExecutionStatus {
+export enum ExecutionStatus {
   InProgress,
   Success,
-  ServerError
-}*/
+  ServerError,
+}
+
+interface Execution {
+  status: ExecutionStatus
+  endTime: string
+}
 
 export interface WebsiteRecord {
   id: number
   url: string
-  boundaryRegExp?: string
+  boundaryRegExp: string
   periodicityDay: number
   periodicityHour: number
   periodicityMinute: number
-  label?: string
-  active: boolean
+  label: string
+  isActive: boolean
   tags?: Tag[]
+  crawledWebsites?: []
+  executions?: Execution[]
 }
 
 export function periodicityToString(day: number, hour: number, minute: number) {
@@ -42,6 +49,10 @@ export function periodicityToString(day: number, hour: number, minute: number) {
 export async function getAllRecords(): Promise<WebsiteRecord[]> {
   const response = await fetch('./api/WebsiteRecords')
   const data = await response.json()
+  /*const data = JSON.parse(
+    '[{"id":10,"url":"https://google.com/xd","boundaryRegExp":".*","periodicityMinute":1,"periodicityHour":0,"periodicityDay":0,"label":"d","isActive":true,"tags":null,"crawledWebsites":[],"executions":[{"status":1,"endTime":"2024-06-17 14:24:28.141808+00"}]},{"id":15,"url":"https://google.com/xd","boundaryRegExp":".*","periodicityMinute":1,"periodicityHour":0,"periodicityDay":0,"label":"d","isActive":true,"tags":null,"crawledWebsites":[],"executions":[]},{"id":3,"url":"https://webik.ms.mff.cuni.cz/nswi153/","boundaryRegExp":"https:\\/\\/webik.ms.mff.cuni.cz\\/nswi153.*","periodicityMinute":1,"periodicityHour":0,"periodicityDay":0,"label":"ExecutorTest-Active","isActive":true,"tags":null,"crawledWebsites":[],"executions":[]},{"id":14,"url":"https://google.com/xd","boundaryRegExp":".*","periodicityMinute":1,"periodicityHour":0,"periodicityDay":0,"label":"d","isActive":true,"tags":null,"crawledWebsites":[],"executions":[]},{"id":4,"url":"https://mff.cuni.cz/","boundaryRegExp":"https:\\/\\/webik.ms.mff.cuni.cz\\/nswi153.*","periodicityMinute":1,"periodicityHour":0,"periodicityDay":0,"label":"ExecutorTest-Inactive","isActive":false,"tags":null,"crawledWebsites":[],"executions":[]}]'
+  )*/
+  console.log(data)
   return data
 }
 
@@ -54,7 +65,7 @@ export async function addRecord(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _tags: string[] | undefined
 ): Promise<null | WebsiteRecord> {
-  // TO DO: parse periodicity, figure out how to send tags data, check if sending data correctly
+  // TO DO: figure out how to send tags data, check if sending data correctly
   const days = Math.floor(periodicity / (24 * 60))
   periodicity %= 24 * 60
   const hours = Math.floor(periodicity / 60)
@@ -65,12 +76,14 @@ export async function addRecord(
     url: url,
     boundaryRegExp: regExp,
     label: label,
-    active: active,
+    isActive: active,
     periodicityMinute: minutes,
     periodicityHour: hours,
     periodicityDay: days,
     tags: [],
   }
+  //console.log(JSON.stringify(record))
+
   const response = await fetch('./api/WebsiteRecords', {
     method: 'POST',
     headers: {
@@ -79,6 +92,7 @@ export async function addRecord(
     body: JSON.stringify(record),
   })
   if (response.ok) return response.json()
+  //console.log(await response.text())
   return null
 }
 
@@ -102,7 +116,7 @@ export async function updateRecord(
     url: url,
     boundaryRegExp: regExp,
     label: label,
-    active: active,
+    isActive: active,
     periodicityMinute: minutes,
     periodicityHour: hours,
     periodicityDay: days,
