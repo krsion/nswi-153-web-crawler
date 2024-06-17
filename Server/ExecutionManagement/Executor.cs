@@ -19,7 +19,7 @@ namespace WebCrawler.Server.ExecutionManagement
 
         static readonly HttpClient Http;
         static readonly Regex TitleRegex = new("<title>([^<>]*)</title>");
-        static readonly Regex LinkRegex = new("<a[^>]*href=\"(.*)\"[^>]*>");
+        static readonly Regex LinkRegex = new("<a[^>]*href=\"(.*?)\"[^>]*>");
 
         static Executor()
         {
