@@ -113,11 +113,7 @@ function RecordDialog({
           <SimpleTextField
             name="Tags"
             placeholder="Enter list of tags separated by a comma and a space"
-            defaultValue={
-              record
-                ? record.tags?.map((tag) => tag.name!).join(', ')
-                : undefined
-            }
+            defaultValue={record ? record.tags?.join(', ') : undefined}
             onInput={changeTags}
           />
           {err[0] && (
@@ -200,7 +196,7 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
   )
   const [label, setLabel] = useState(record.label)
   const [active, setActive] = useState(record.isActive)
-  const [tags, setTags] = useState(record.tags?.map((tag) => tag.name!))
+  const [tags, setTags] = useState(record.tags)
 
   function changeUrl(event: FormEvent<HTMLInputElement>) {
     setUrl((event.target as HTMLInputElement).value)

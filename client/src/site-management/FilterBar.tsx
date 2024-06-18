@@ -49,10 +49,7 @@ function FilterBar() {
       console.log(r.tags)
       let accumulator = true
       for (const tag of r.tags)
-        accumulator &&= stringIncludes(
-          tag.name,
-          event.target as HTMLInputElement
-        )
+        accumulator &&= stringIncludes(tag, event.target as HTMLInputElement)
       return accumulator
     })
   }

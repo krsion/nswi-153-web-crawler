@@ -1,6 +1,4 @@
-interface Tag {
-  name: string
-}
+type Tag = string
 
 export enum ExecutionStatus {
   InProgress,
@@ -69,9 +67,7 @@ export async function addRecord(
     periodicityMinute: minutes,
     periodicityHour: hours,
     periodicityDay: days,
-    tags: tags?.map((tag) => {
-      return { name: tag }
-    }),
+    tags: tags,
   }
   //console.log(JSON.stringify(record))
 
@@ -82,7 +78,7 @@ export async function addRecord(
     },
     body: JSON.stringify(record),
   })
-  if (response.ok) return response.json()
+  if (response.ok) return record
   //console.log(await response.text())
   return null
 }
@@ -110,9 +106,7 @@ export async function updateRecord(
     periodicityMinute: minutes,
     periodicityHour: hours,
     periodicityDay: days,
-    tags: tags?.map((tag) => {
-      return { name: tag }
-    }),
+    tags: tags,
   }
   console.log(record)
 

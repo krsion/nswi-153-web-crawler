@@ -19,7 +19,6 @@ interface TableRowProps {
 
 function TableRow({ record, counter }: TableRowProps) {
   const { pageNumber } = useContext(PaginationContext)
-  const tags = record.tags?.map((tag) => tag.name)
 
   return (
     <Table.Row
@@ -50,7 +49,7 @@ function TableRow({ record, counter }: TableRowProps) {
             ]
           : 'No data'}
       </Table.Cell>
-      <Table.Cell>{tags?.join(', ')}</Table.Cell>
+      <Table.Cell>{record.tags?.join(', ')}</Table.Cell>
       <Table.Cell>
         <DeleteRecordButton recordId={record.id} />
       </Table.Cell>
