@@ -46,10 +46,9 @@ function FilterBar() {
       if ((event.target as HTMLInputElement).value === '') return true
       if (r.tags === undefined || r.tags === null || r.tags.length === 0)
         return false
-      console.log(r.tags)
-      let accumulator = true
+      let accumulator = false
       for (const tag of r.tags)
-        accumulator &&= stringIncludes(tag, event.target as HTMLInputElement)
+        accumulator ||= stringIncludes(tag, event.target as HTMLInputElement)
       return accumulator
     })
   }

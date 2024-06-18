@@ -224,10 +224,7 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
 
   async function sendData() {
     setErr(validData(url, regExp, periodicity, label))
-    if (err[0]) {
-      console.log(err[1])
-      return
-    }
+    if (err[0]) return
     const success = await updateRecord(
       recordId,
       url!,
@@ -397,11 +394,8 @@ export function AddRecordButton() {
 
   async function sendData() {
     setErr(validData(url, regExp, periodicity, label))
-    console.log(err)
 
-    if (err[0]) {
-      return
-    }
+    if (err[0]) return
     const success = await addRecord(
       url!,
       regExp!,
