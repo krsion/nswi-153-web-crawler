@@ -50,7 +50,7 @@ function TableRow({ record, counter }: TableRowProps) {
             ]
           : 'No data'}
       </Table.Cell>
-      <Table.Cell>{tags}</Table.Cell>
+      <Table.Cell>{tags?.join(', ')}</Table.Cell>
       <Table.Cell>
         <DeleteRecordButton recordId={record.id} />
       </Table.Cell>

@@ -32,8 +32,10 @@ export function DeleteRecordButton({ recordId }: DeleteRecordButtonProps) {
   return <Button onClick={deleteOnClick}>Delete</Button>
 }
 
+type Error = [boolean, string]
+
 interface RecordDialogProps {
-  err: [boolean, string]
+  err: Error
   open: boolean
   setOpen: (value: boolean) => void
   record: WebsiteRecord | null
@@ -148,20 +150,35 @@ function validData(
   regExp: string,
   periodicity: string,
   label: string
-) {
-  if (
-    url == undefined ||
-    regExp == undefined ||
-    periodicity == undefined ||
-    label == undefined
-  )
-    return false
-  return true
+): Error {
+  if (!url || !regExp || !periodicity || !label)
+    return [true, 'All required fields must contain value']
+  try {
+    new URL(url)
+  } catch {
+    return [true, 'Invalid URL']
+  }
+  try {
+    new RegExp(regExp)
+  } catch {
+    return [true, 'Invalid Regular Expression']
+  }
+  try {
+    periodicityToNumber(periodicity)
+  } catch {
+    return [true, 'Invalid periodicity format']
+  }
+  return [false, '']
 }
 
 function periodicityToNumber(periodicity: string) {
-  const parts = periodicity?.split(':')
-  if (parts == undefined) return 0
+  const parts = periodicity.split(':')
+  if (
+    !parts ||
+    parts.length !== 3 ||
+    parts.filter((x) => isNaN(Number(x))).length !== 0
+  )
+    throw 'something'
   return Number(parts[0]) * 24 * 60 + Number(parts[1]) * 60 + Number(parts[2])
 }
 
@@ -170,7 +187,7 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
   const record = records.find((r: WebsiteRecord) => {
     return r.id === recordId
   })!
-  const [err, setErr] = useState<[boolean, string]>([false, ''])
+  const [err, setErr] = useState<Error>([false, ''])
   const [open, setOpen] = useState(false)
   const [url, setUrl] = useState(record.url)
   const [regExp, setRegExp] = useState(record.boundaryRegExp)
@@ -210,8 +227,9 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
   }
 
   async function sendData() {
-    if (!validData(url, regExp, periodicity, label)) {
-      console.log('TO DO - some error message')
+    setErr(validData(url, regExp, periodicity, label))
+    if (err[0]) {
+      console.log(err[1])
       return
     }
     const success = await updateRecord(
@@ -236,8 +254,7 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
       setErr([false, ''])
       return
     }
-    console.log('TO DO - error failed to update record')
-    setErr([true, 'Some message'])
+    setErr([true, 'Failed to update record, error on server side'])
   }
 
   return (
@@ -349,7 +366,7 @@ function ActiveRadioButtons({
 
 export function AddRecordButton() {
   const { records, setRecords } = useContext(RecordsContext)
-  const [err, setErr] = useState<[boolean, string]>([false, ''])
+  const [err, setErr] = useState<Error>([false, ''])
   const [open, setOpen] = useState(false)
   const [url, setUrl] = useState<string>('')
   const [regExp, setRegExp] = useState<string>('')
@@ -383,8 +400,10 @@ export function AddRecordButton() {
   }
 
   async function sendData() {
-    if (!validData(url, regExp, periodicity, label)) {
-      console.log('TO DO - some error message')
+    setErr(validData(url, regExp, periodicity, label))
+    console.log(err)
+
+    if (err[0]) {
       return
     }
     const success = await addRecord(
@@ -395,14 +414,13 @@ export function AddRecordButton() {
       active!,
       tags
     )
-    if (success !== null) {
+    if (success) {
       setOpen(false)
       setRecords([...records, success])
       setErr([false, ''])
       return
     }
-    console.log('TO DO - error failed to create record')
-    setErr([true, 'Some error'])
+    setErr([true, 'Failed to create record, error on server side'])
   }
 
   return (
