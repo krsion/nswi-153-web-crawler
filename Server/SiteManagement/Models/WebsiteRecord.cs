@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text.RegularExpressions;
 
 using WebCrawler.Server.ExecutionManagement;
@@ -14,7 +15,7 @@ namespace WebCrawler.Server.SiteManagement.Models
         public int PeriodicityDay { get; set; }
         public string? Label { get; set; }
         public bool IsActive { get; set; }
-        public IEnumerable<Tag>? Tags { get; set; }
+        public ICollection<Tag> Tags { get; set; } = new List<Tag>();
         public ICollection<CrawledWebsite> CrawledWebsites { get; } = new List<CrawledWebsite>();
         public ICollection<Execution> Executions { get; } = new List<Execution>();
 
@@ -28,7 +29,7 @@ namespace WebCrawler.Server.SiteManagement.Models
 
         public static bool NeedsCrawling(WebsiteRecord record)
         {
-            if (!record.IsActive) {  return false; }
+            if (!record.IsActive) { return false; }
 
             var lastExecution = GetLastExecution(record);
 
