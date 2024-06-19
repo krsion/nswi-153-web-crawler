@@ -25,20 +25,12 @@ namespace Server.SiteManagement.Controllers
 
         // GET: api/WebsiteRecords
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<WebsiteRecordDto>>> GetWebsiteRecords()
+        public async Task<ActionResult<IEnumerable<WebsiteRecord>>> GetWebsiteRecords()
         {
-            return await _context.WebsiteRecords.Include(r => r.Tags).Select(x => new WebsiteRecordDto()
-            {
-                Tags = x.Tags.Select(x => x.Name).ToArray(),
-                BoundaryRegExp = x.BoundaryRegExp,
-                Id = x.Id,
-                IsActive = x.IsActive,
-                Label = x.Label,
-                PeriodicityDay = x.PeriodicityDay,
-                PeriodicityHour = x.PeriodicityHour,
-                PeriodicityMinute = x.PeriodicityMinute,
-                Url = x.Url
-            }).ToListAsync();
+            return await _context.WebsiteRecords
+                .Include(r => r.Executions)
+                .Include(r => r.Tags)
+                .ToListAsync();
         }
         // GET: api/WebsiteRecords/5
         [HttpGet("{id}")]
@@ -48,6 +40,7 @@ namespace Server.SiteManagement.Controllers
             var websiteRecord = await _context.WebsiteRecords
                 // .Include(r => r.CrawledWebsites)
                 .Include(r => r.Executions)
+                .Include(r => r.Tags)
                 .Where(r => r.Id == id)
                 .FirstOrDefaultAsync();
 

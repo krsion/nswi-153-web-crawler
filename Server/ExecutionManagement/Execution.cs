@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 using WebCrawler.Server.SiteManagement.Models;
 
 namespace WebCrawler.Server.ExecutionManagement
@@ -15,6 +17,8 @@ namespace WebCrawler.Server.ExecutionManagement
 
         public int Id { get; set; }
         public int WebsiteId { get; set; }
+
+        [JsonIgnore]
         public WebsiteRecord Website { get; set; } = null!;
         public ExecutionStatus Status { get; set; }
         public int SitesCrawled { get; set; }
