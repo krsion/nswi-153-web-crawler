@@ -1,4 +1,12 @@
-import { Button, Dialog, Flex, Radio, Text, TextField } from '@radix-ui/themes'
+import {
+  Button,
+  Dialog,
+  Flex,
+  Heading,
+  Radio,
+  Text,
+  TextField,
+} from '@radix-ui/themes'
 import { FormEvent, useContext, useState } from 'react'
 import { RecordsContext } from './SiteManagementContext'
 import {
@@ -24,8 +32,150 @@ export function DeleteRecordButton({ recordId }: DeleteRecordButtonProps) {
   return <Button onClick={deleteOnClick}>Delete</Button>
 }
 
+type Error = [boolean, string]
+
+interface RecordDialogProps {
+  err: Error
+  open: boolean
+  setOpen: (value: boolean) => void
+  record: WebsiteRecord | null
+  changeUrl: (event: FormEvent<HTMLInputElement>) => void
+  changeRegExp: (event: FormEvent<HTMLInputElement>) => void
+  changePeriodicity: (event: FormEvent<HTMLInputElement>) => void
+  changeLabel: (event: FormEvent<HTMLInputElement>) => void
+  changeActive: (event: FormEvent<HTMLInputElement>) => void
+  changeTags: (event: FormEvent<HTMLInputElement>) => void
+  sendData: () => void
+  buttonName: string
+  dialogName: string
+}
+
+function RecordDialog({
+  err,
+  open,
+  setOpen,
+  record,
+  changeUrl,
+  changeRegExp,
+  changePeriodicity,
+  changeLabel,
+  changeActive,
+  changeTags,
+  sendData,
+  buttonName,
+  dialogName,
+}: RecordDialogProps) {
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger>
+        <Button>{buttonName}</Button>
+      </Dialog.Trigger>
+      <Dialog.Content maxWidth="450px">
+        <Dialog.Title>{dialogName}</Dialog.Title>
+        <Flex direction="column" gap="3">
+          <SimpleTextField
+            name="Website URL"
+            placeholder="Enter website URL"
+            defaultValue={record ? record.url : undefined}
+            type="url"
+            onInput={changeUrl}
+          />
+          <SimpleTextField
+            name="Regular Expression"
+            placeholder="Enter boundary regular expression"
+            defaultValue={record ? record.boundaryRegExp : undefined}
+            onInput={changeRegExp}
+          />
+          <SimpleTextField
+            name="Periodicity"
+            placeholder="Enter how often to crawl the site dd:hh:mm"
+            defaultValue={
+              record
+                ? periodicityToString(
+                    record.periodicityDay,
+                    record.periodicityHour,
+                    record.periodicityMinute
+                  )
+                : undefined
+            }
+            onInput={changePeriodicity}
+          />
+          <SimpleTextField
+            name="Label"
+            placeholder="Enter a label for the record"
+            defaultValue={record ? record.label : undefined}
+            onInput={changeLabel}
+          />
+          <ActiveRadioButtons
+            onInput={changeActive}
+            defaultValue={record ? record.isActive : undefined}
+          />
+          <SimpleTextField
+            name="Tags"
+            placeholder="Enter list of tags separated by a comma and a space"
+            defaultValue={record ? record.tags?.join(', ') : undefined}
+            onInput={changeTags}
+          />
+          {err[0] && (
+            <>
+              <Heading>Error message</Heading>
+              <Text>{err[1]}</Text>
+            </>
+          )}
+        </Flex>
+        <Flex gap="3" mt="4" justify="end">
+          <Dialog.Close>
+            <Button variant="soft" color="gray">
+              Cancel
+            </Button>
+          </Dialog.Close>
+          {/* add code to disable this button if not all inputs are set */}
+          <Button onClick={sendData}>Save</Button>
+        </Flex>
+      </Dialog.Content>
+    </Dialog.Root>
+  )
+}
+
 interface ModifyRecordButtonProps {
   recordId: number
+}
+
+function validData(
+  url: string,
+  regExp: string,
+  periodicity: string,
+  label: string
+): Error {
+  if (!url || !regExp || !periodicity || !label)
+    return [true, 'All required fields must contain value']
+  try {
+    new URL(url)
+  } catch {
+    return [true, 'Invalid URL']
+  }
+  try {
+    new RegExp(regExp)
+  } catch {
+    return [true, 'Invalid Regular Expression']
+  }
+  try {
+    periodicityToNumber(periodicity)
+  } catch {
+    return [true, 'Invalid periodicity format']
+  }
+  return [false, '']
+}
+
+function periodicityToNumber(periodicity: string) {
+  const parts = periodicity.split(':')
+  if (
+    !parts ||
+    parts.length !== 3 ||
+    parts.filter((x) => isNaN(Number(x))).length !== 0
+  )
+    throw 'something'
+  return Number(parts[0]) * 24 * 60 + Number(parts[1]) * 60 + Number(parts[2])
 }
 
 export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
@@ -33,6 +183,7 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
   const record = records.find((r: WebsiteRecord) => {
     return r.id === recordId
   })!
+  const [err, setErr] = useState<Error>([false, ''])
   const [open, setOpen] = useState(false)
   const [url, setUrl] = useState(record.url)
   const [regExp, setRegExp] = useState(record.boundaryRegExp)
@@ -44,8 +195,8 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
     )
   )
   const [label, setLabel] = useState(record.label)
-  const [active, setActive] = useState(record.active)
-  const [tags, setTags] = useState(record.tags?.map((tag) => tag.name!))
+  const [active, setActive] = useState(record.isActive)
+  const [tags, setTags] = useState(record.tags)
 
   function changeUrl(event: FormEvent<HTMLInputElement>) {
     setUrl((event.target as HTMLInputElement).value)
@@ -71,109 +222,50 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
     setTags((event.target as HTMLInputElement).value.split(', '))
   }
 
-  function validData() {
-    if (
-      url == undefined ||
-      regExp == undefined ||
-      periodicity == undefined ||
-      label == undefined
-    )
-      return false
-    return true
-  }
-
-  function periodicityToNumber() {
-    const parts = periodicity?.split(':')
-    if (parts == undefined) return 0
-    return Number(parts[0]) * 24 * 60 + Number(parts[1]) * 60 + Number(parts[2])
-  }
-
   async function sendData() {
-    if (!validData()) {
-      console.log('TO DO - some error message')
-      return
-    }
+    setErr(validData(url, regExp, periodicity, label))
+    if (err[0]) return
     const success = await updateRecord(
       recordId,
       url!,
       regExp!,
-      periodicityToNumber(),
+      periodicityToNumber(periodicity),
       label!,
       active!,
       tags
     )
     if (success !== null) {
       setOpen(false)
+      const index = records.findIndex((r: WebsiteRecord) => {
+        return r.id === recordId
+      })
       setRecords([
-        ...records.filter((r: WebsiteRecord) => {
-          return r.id !== recordId
-        }),
+        ...records.slice(0, index),
         success,
+        ...records.slice(index + 1),
       ])
+      setErr([false, ''])
       return
     }
-    console.log('TO DO - error failed to update record')
+    setErr([true, 'Failed to update record, error on server side'])
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger>
-        <Button>Edit record</Button>
-      </Dialog.Trigger>
-      <Dialog.Content maxWidth="450px">
-        <Dialog.Title>Edit record</Dialog.Title>
-        <Flex direction="column" gap="3">
-          <SimpleTextField
-            name="Website URL"
-            placeholder="Enter website URL"
-            defaultValue={record.url}
-            type="url"
-            onInput={changeUrl}
-          />
-          <SimpleTextField
-            name="Regular Expression"
-            placeholder="Enter boundary regular expression"
-            defaultValue={record.boundaryRegExp}
-            onInput={changeRegExp}
-          />
-          <SimpleTextField
-            name="Periodicity"
-            placeholder="Enter how often to crawl the site dd:hh:mm"
-            defaultValue={periodicityToString(
-              record.periodicityDay,
-              record.periodicityHour,
-              record.periodicityMinute
-            )}
-            onInput={changePeriodicity}
-          />
-          <SimpleTextField
-            name="Label"
-            placeholder="Enter a label for the record"
-            defaultValue={record.label}
-            onInput={changeLabel}
-          />
-          <ActiveRadioButtons
-            onInput={changeActive}
-            defaultValue={record.active}
-          />
-          <SimpleTextField
-            name="Tags"
-            placeholder="Enter list of tags separated by a comma and a space"
-            defaultValue={record.tags?.map((tag) => tag.name!).join(', ')}
-            onInput={changeTags}
-          />
-        </Flex>
-        <Flex gap="3" mt="4" justify="end">
-          <Dialog.Close>
-            <Button variant="soft" color="gray">
-              Cancel
-            </Button>
-          </Dialog.Close>
-          {/* add code to disable this button if not all inputs are set */}
-          <Button onClick={sendData}>Save</Button>
-        </Flex>
-      </Dialog.Content>
-    </Dialog.Root>
+    <RecordDialog
+      err={err}
+      open={open}
+      setOpen={setOpen}
+      changeUrl={changeUrl}
+      changeActive={changeActive}
+      changeLabel={changeLabel}
+      changePeriodicity={changePeriodicity}
+      changeRegExp={changeRegExp}
+      changeTags={changeTags}
+      record={record}
+      dialogName="Edit Record"
+      buttonName="Edit"
+      sendData={sendData}
+    ></RecordDialog>
   )
 }
 
@@ -267,13 +359,14 @@ function ActiveRadioButtons({
 
 export function AddRecordButton() {
   const { records, setRecords } = useContext(RecordsContext)
+  const [err, setErr] = useState<Error>([false, ''])
   const [open, setOpen] = useState(false)
-  const [url, setUrl] = useState<string>()
-  const [regExp, setRegExp] = useState<string>()
-  const [periodicity, setPeriodicity] = useState<string>()
-  const [label, setLabel] = useState<string>()
+  const [url, setUrl] = useState<string>('')
+  const [regExp, setRegExp] = useState<string>('')
+  const [periodicity, setPeriodicity] = useState<string>('')
+  const [label, setLabel] = useState<string>('')
   const [active, setActive] = useState(true)
-  const [tags, setTags] = useState<string[]>()
+  const [tags, setTags] = useState<string[]>([])
 
   function changeUrl(event: FormEvent<HTMLInputElement>) {
     setUrl((event.target as HTMLInputElement).value)
@@ -299,94 +392,42 @@ export function AddRecordButton() {
     setTags((event.target as HTMLInputElement).value.split(', '))
   }
 
-  function validData() {
-    if (
-      url == undefined ||
-      regExp == undefined ||
-      periodicity == undefined ||
-      label == undefined
-    )
-      return false
-    return true
-  }
-
-  function periodicityToNumber() {
-    const parts = periodicity?.split(':')
-    if (parts == undefined) return 0
-    console.log(
-      Number(parts[0]) * 24 * 60 + Number(parts[1]) * 60 + Number(parts[2])
-    )
-
-    return Number(parts[0]) * 24 * 60 + Number(parts[1]) * 60 + Number(parts[2])
-  }
-
   async function sendData() {
-    if (!validData()) {
-      console.log('TO DO - some error message')
-      return
-    }
+    setErr(validData(url, regExp, periodicity, label))
+
+    if (err[0]) return
     const success = await addRecord(
       url!,
       regExp!,
-      periodicityToNumber(),
+      periodicityToNumber(periodicity),
       label!,
       active!,
       tags
     )
-    if (success !== null) {
+    if (success) {
       setOpen(false)
       setRecords([...records, success])
+      setErr([false, ''])
       return
     }
-    console.log('TO DO - error failed to create record')
+    setErr([true, 'Failed to create record, error on server side'])
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger>
-        <Button>Add record</Button>
-      </Dialog.Trigger>
-      <Dialog.Content maxWidth="450px">
-        <Dialog.Title>Add record</Dialog.Title>
-        <Flex direction="column" gap="3">
-          <SimpleTextField
-            name="Website URL"
-            placeholder="Enter website URL"
-            type="url"
-            onInput={changeUrl}
-          />
-          <SimpleTextField
-            name="Regular Expression"
-            placeholder="Enter boundary regular expression"
-            onInput={changeRegExp}
-          />
-          <SimpleTextField
-            name="Periodicity"
-            placeholder="Enter how often to crawl the site dd:hh:mm"
-            onInput={changePeriodicity}
-          />
-          <SimpleTextField
-            name="Label"
-            placeholder="Enter a label for the record"
-            onInput={changeLabel}
-          />
-          <ActiveRadioButtons onInput={changeActive} />
-          <SimpleTextField
-            name="Tags"
-            placeholder="Enter list of tags separated by a comma and a space"
-            onInput={changeTags}
-          />
-        </Flex>
-        <Flex gap="3" mt="4" justify="end">
-          <Dialog.Close>
-            <Button variant="soft" color="gray">
-              Cancel
-            </Button>
-          </Dialog.Close>
-          {/* add code to disable this button if not all inputs are set */}
-          <Button onClick={sendData}>Save</Button>
-        </Flex>
-      </Dialog.Content>
-    </Dialog.Root>
+    <RecordDialog
+      err={err}
+      open={open}
+      setOpen={setOpen}
+      changeUrl={changeUrl}
+      changeActive={changeActive}
+      changeLabel={changeLabel}
+      changePeriodicity={changePeriodicity}
+      changeRegExp={changeRegExp}
+      changeTags={changeTags}
+      record={null}
+      dialogName="Add Record"
+      buttonName="New record"
+      sendData={sendData}
+    ></RecordDialog>
   )
 }
