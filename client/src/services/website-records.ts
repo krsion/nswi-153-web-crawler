@@ -67,7 +67,7 @@ export async function addRecord(
     periodicityMinute: minutes,
     periodicityHour: hours,
     periodicityDay: days,
-    tags: tags,
+    tags: [...new Set(tags)],
   }
   //console.log(JSON.stringify(record))
 
@@ -106,7 +106,7 @@ export async function updateRecord(
     periodicityMinute: minutes,
     periodicityHour: hours,
     periodicityDay: days,
-    tags: tags,
+    tags: [...new Set(tags)],
   }
   console.log(record)
 
