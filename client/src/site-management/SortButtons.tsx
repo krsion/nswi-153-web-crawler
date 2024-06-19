@@ -27,7 +27,7 @@ function SortButtons() {
         return 1
       const aTime = new Date(a.executions[a.executions.length - 1].endTime)
       const bTime = new Date(b.executions[b.executions.length - 1].endTime)
-      return (aTime.getTime() - bTime.getTime()) * execOrder
+      return (bTime.getTime() - aTime.getTime()) * execOrder
     })
     setRecords([...copy])
     setExecOrder(-1 * execOrder)

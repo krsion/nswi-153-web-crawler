@@ -227,12 +227,13 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
     if (err[0]) return
     const success = await updateRecord(
       recordId,
-      url!,
-      regExp!,
+      url,
+      regExp,
       periodicityToNumber(periodicity),
-      label!,
-      active!,
-      tags
+      label,
+      active,
+      tags,
+      record.executions
     )
     if (success !== null) {
       setOpen(false)
