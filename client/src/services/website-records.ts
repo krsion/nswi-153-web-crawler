@@ -1,9 +1,9 @@
 type Tag = string
 
 export enum ExecutionStatus {
-  InProgress,
-  Success,
-  ServerError,
+  InProgress = 'InProgress',
+  Success = 'Success',
+  ServerError = 'ServerError',
 }
 
 interface Execution {
