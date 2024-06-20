@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -50,6 +51,19 @@ namespace Server.SiteManagement.Controllers
             }
 
             return websiteRecord;
+        }
+
+        [HttpGet("{id}/Execute")]
+        public async Task<IActionResult> ExecuteWebsiteRecord(int id)
+        {
+            var websiteRecord = await _context.WebsiteRecords
+                .Include(r => r.Executions)
+                .Where(r => r.Id == id)
+                .FirstOrDefaultAsync();
+
+            // TODO: Actually execute it
+
+            return NoContent();
         }
 
         // PUT: api/WebsiteRecords/5
