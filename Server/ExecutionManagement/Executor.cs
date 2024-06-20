@@ -73,14 +73,19 @@ namespace WebCrawler.Server.ExecutionManagement
 
                 for (int i = 0; i < toCrawl.Count; i++)
                 {
+                    var record = toCrawl[i];
+                    var startDate = DateTime.UtcNow;
                     var execution = new Execution
                     {
-                        Website = toCrawl[i],
-                        StartTime = DateTime.UtcNow,
+                        Website = record,
+                        StartTime = startDate,
                         EndTime = default,
                         SitesCrawled = 0,
                         Status = Execution.ExecutionStatus.InProgress
                     };
+                    record.LastExecutionStatus = Execution.ExecutionStatus.InProgress;
+                    record.LastExecutionStartDate = startDate;
+                    context.Entry(record).State = EntityState.Modified;
                     context.Executions.Add(execution);
                     executions[i] = execution;
                 }
@@ -185,6 +190,7 @@ namespace WebCrawler.Server.ExecutionManagement
             }
 
             website.ManuallySchedulled = false;
+            website.LastExecutionStatus = Execution.ExecutionStatus.Success;
             execution.SitesCrawled = sitesCrawled;
             execution.EndTime = DateTime.UtcNow;
             execution.Status = Execution.ExecutionStatus.Success;

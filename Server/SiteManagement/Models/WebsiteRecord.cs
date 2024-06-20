@@ -19,6 +19,8 @@ namespace WebCrawler.Server.SiteManagement.Models
         public ICollection<Tag> Tags { get; set; } = new List<Tag>();
         public ICollection<CrawledWebsite> CrawledWebsites { get; } = new List<CrawledWebsite>();
         public ICollection<Execution> Executions { get; } = new List<Execution>();
+        public DateTime? LastExecutionStartDate { get; set; }
+        public Execution.ExecutionStatus? LastExecutionStatus { get; set; }
 
         #region DynamicGetters
 
@@ -30,20 +32,20 @@ namespace WebCrawler.Server.SiteManagement.Models
 
         public static bool NeedsCrawling(WebsiteRecord record)
         {
-            var lastExecution = GetLastExecution(record);
-
             if (record.ManuallySchedulled &&
                 (
-                    lastExecution == null ||
-                    lastExecution.Status != Execution.ExecutionStatus.InProgress
+                    record.LastExecutionStatus == null ||
+                    record.LastExecutionStatus != Execution.ExecutionStatus.InProgress
                 )
             ) { return true; }
+
+            var lastExecution = GetLastExecution(record);
 
             if (!record.IsActive) { return false; }
 
             if (lastExecution == null) { return true; }
 
-            if (lastExecution.Status == Execution.ExecutionStatus.InProgress) { return false; }
+            if (record.LastExecutionStatus == Execution.ExecutionStatus.InProgress) { return false; }
 
             return lastExecution.EndTime + GetPeriodicity(record) < DateTime.UtcNow;
         }
