@@ -60,11 +60,12 @@ namespace WebCrawler.Server.ExecutionManagement
                 using var context = CreateContext();
                 using var tx = await context.Database.BeginTransactionAsync();
 
-                var toCrawl0 = context.WebsiteRecords
+                // Commented out: optional debugging query
+                // var toCrawl0 = context.WebsiteRecords
+                var toCrawl = context.WebsiteRecords
                     .Include(record => record.Executions)
-                    .ToList();
-
-                var toCrawl = toCrawl0
+                    // .ToList();
+                // var toCrawl = toCrawl0
                     .Where(WebsiteRecord.NeedsCrawling)
                     .ToList(); // list conversion is important for multiple enumeration
 
@@ -165,11 +166,8 @@ namespace WebCrawler.Server.ExecutionManagement
             if (website == null || execution == null) { return; }
             Log("Crawling from " + website.Url);
 
-            var previousData = context.CrawledWebsites.Where(w => w.OriginId == websiteId);
-            foreach (var w in previousData)
-            {
-                context.Remove(w);
-            }
+            // delete previous data
+            context.CrawledWebsites.Where(w => w.OriginId == websiteId).ExecuteDelete();
 
             var crawledSiteUrls = new HashSet<Uri>();
             var toCrawl = new Queue<Uri>();
@@ -186,6 +184,7 @@ namespace WebCrawler.Server.ExecutionManagement
                 sitesCrawled++;
             }
 
+            website.ManuallySchedulled = false;
             execution.SitesCrawled = sitesCrawled;
             execution.EndTime = DateTime.UtcNow;
             execution.Status = Execution.ExecutionStatus.Success;

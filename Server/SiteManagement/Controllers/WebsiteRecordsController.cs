@@ -59,9 +59,8 @@ namespace Server.SiteManagement.Controllers
             var websiteRecord = await _context.WebsiteRecords
                 .Include(r => r.Executions)
                 .Where(r => r.Id == id)
-                .FirstOrDefaultAsync();
-
-            // TODO: Actually execute it
+                .ExecuteUpdateAsync(setters =>
+                    setters.SetProperty(r => r.ManuallySchedulled, true));
 
             return NoContent();
         }
