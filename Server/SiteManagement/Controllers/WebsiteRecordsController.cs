@@ -26,7 +26,7 @@ namespace Server.SiteManagement.Controllers
 
         // GET: api/WebsiteRecords
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<WebsiteRecord>>> GetWebsiteRecords(int pageNumber, int pageSize)
+        public async Task<ActionResult<IEnumerable<WebsiteRecord>>> GetWebsiteRecords(int pageNumber = 1, int pageSize = 20)
         {
             return await _context.WebsiteRecords
                 .Include(r => r.Tags)
