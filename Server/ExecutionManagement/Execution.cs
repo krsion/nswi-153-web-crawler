@@ -7,6 +7,7 @@ namespace WebCrawler.Server.ExecutionManagement
     public sealed class Execution
 
     {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
         public enum ExecutionStatus
         {
             InProgress,
@@ -21,6 +22,17 @@ namespace WebCrawler.Server.ExecutionManagement
         [JsonIgnore]
         public WebsiteRecord Website { get; set; } = null!;
         public ExecutionStatus Status { get; set; }
+        public int SitesCrawled { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+    }
+
+    public class ExecutionDto
+    {
+        public int Id { get; set; }
+        public int WebsiteId { get; set; }
+        public string WebsiteRecordLabel { get; set; } = string.Empty;
+        public Execution.ExecutionStatus Status { get; set; }
         public int SitesCrawled { get; set; }
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
