@@ -19,9 +19,9 @@ namespace Server.ExecutionManagement
         }
 
         [HttpGet()]
-        public async Task<ActionResult<IEnumerable<ExecutionDto>>> GetExecutions(int pageNumber = 1, int pageSize = 10, int? webSiteRecordId = null)
+        public async Task<ActionResult<IEnumerable<ExecutionDto>>> GetExecutions(int pageNumber = 1, int pageSize = 10, int? websiteRecordId = null)
         {
-            var executions = webSiteRecordId.HasValue ? _context.Executions.Where(e => e.WebsiteId == webSiteRecordId) : _context.Executions;
+            var executions = websiteRecordId.HasValue ? _context.Executions.Where(e => e.WebsiteId == websiteRecordId) : _context.Executions;
             return await executions
                 .Include(e => e.Website)
                 .Skip((pageNumber - 1) * pageSize)
