@@ -30,6 +30,8 @@ namespace Server.SiteManagement.Controllers
         {
             return await _context.WebsiteRecords
                 .Include(r => r.Tags)
+                .Include(r => r.Executions)
+                .ThenInclude(e => e.LastOrDefault())
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();

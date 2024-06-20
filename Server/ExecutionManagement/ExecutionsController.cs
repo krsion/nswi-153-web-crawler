@@ -19,10 +19,11 @@ namespace Server.ExecutionManagement
         }
 
         [HttpGet()]
-        public async Task<ActionResult<IEnumerable<ExecutionDto>>> GetExecutions(int pageNumber = 1, int pageSize = 20, int? websiteRecordId = null)
+        public async Task<ActionResult<object>> GetExecutions(int pageNumber = 1, int pageSize = 20, int? websiteRecordId = null)
         {
             var executions = websiteRecordId.HasValue ? _context.Executions.Where(e => e.WebsiteId == websiteRecordId) : _context.Executions;
-            return await executions
+            var totalCount = await executions.CountAsync();
+            var data = await executions
                 .Include(e => e.Website)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
@@ -37,6 +38,12 @@ namespace Server.ExecutionManagement
                     EndTime = e.EndTime
                 })
                 .ToListAsync();
+
+            return new
+            {
+                TotalCount = totalCount,
+                Data = data
+            };
         }
     }
 }
