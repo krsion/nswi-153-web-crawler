@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Flex } from '@radix-ui/themes'
+import { Flex, Switch } from '@radix-ui/themes'
 import { WebsiteRecord, getAllRecords } from '../services/website-records'
 import {
   Node,
@@ -8,6 +8,7 @@ import {
   stripToDomain,
 } from '../services/site-graph'
 import SiteGraphContent from './SiteGraphContent'
+import SiteGraphSelection from './SiteGraphSelection'
 
 // TODO: verify correctness
 async function getNodes(recordIds: string[]): Promise<Node[]> {
@@ -23,7 +24,7 @@ async function getNodes(recordIds: string[]): Promise<Node[]> {
   return data
 }
 
-function SiteGraph({ selectionIds }) {
+function SiteGraph({ activeIds }: { activeIds: string[] }) {
   // TODO: load data into state (using GraphQL), send state into SiteGraphContent
   // register selection listener to SiteGraphContent, send output to node detail panel
   // save state of buttons, etc.
@@ -44,8 +45,8 @@ function SiteGraph({ selectionIds }) {
   // load data (both at first and periodically, if updateTime changes)
   useEffect(() => {
     getAllRecords().then((rs) => setWebsiteData(rs))
-    getNodes(selectionIds).then((ns) => setGraphData(ns))
-  }, [updateTime, selectionIds])
+    getNodes(activeIds).then((ns) => setGraphData(ns))
+  }, [updateTime, activeIds])
 
   function selectNode(node: SiteNodeDatum) {
     setSelection(node)
@@ -62,13 +63,27 @@ function SiteGraph({ selectionIds }) {
   return (
     <Flex direction="row" gap="3">
       <>
-        {
-          selection || 'Nothing selected.'
-          // TODO:
-          // - buttons: { liveMode (+ refresh?), domainView, startExecution, newWebsiteRecord, etc. }
-          // - node detail panel
-          // SetDomainView() and setLiveMode() here
-        }
+        <>
+          <Switch onChange={() => setLiveMode(!liveMode)} /> Live Mode
+          <button
+            onClick={() => {
+              getAllRecords().then((rs) => setWebsiteData(rs))
+              getNodes(activeIds).then((ns) => setGraphData(ns))
+            }}
+          >
+            Refresh
+          </button>
+        </>
+        <>
+          <Switch onChange={() => setDomainView(!domainView)} /> Domain View
+        </>
+
+        <hr />
+
+        <SiteGraphSelection
+          selection={selection}
+          websiteRecords={websiteData}
+        />
       </>
       <SiteGraphContent
         data={getD3Data(graphData, rootUrls, domainView)}

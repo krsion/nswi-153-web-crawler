@@ -13,12 +13,12 @@ function SiteGraphContent({ data, onSelectNode }) {
   // TODO: remove placeholder data
   data = {
     nodes: [
-      { index: undefined, id: 'a', group: 0 },
-      { index: undefined, id: 'b', group: 1 },
-      { index: undefined, id: 'c', group: 2 },
-      { index: undefined, id: 'd', group: 1 },
-      { index: undefined, id: 'e', group: 0 },
-      { index: undefined, id: 'f', group: 0 },
+      { index: undefined, url: 'a', group: 0 },
+      { index: undefined, url: 'b', group: 1 },
+      { index: undefined, url: 'c', group: 2 },
+      { index: undefined, url: 'd', group: 1 },
+      { index: undefined, url: 'e', group: 0 },
+      { index: undefined, url: 'f', group: 0 },
     ],
     links: [
       { source: 'c', target: 'a' },
@@ -48,7 +48,7 @@ function SiteGraphContent({ data, onSelectNode }) {
       .forceSimulation(nodes)
       .force(
         'link',
-        d3.forceLink(links).id((d) => d.id)
+        d3.forceLink(links).id((d) => d.url)
       )
       .force('charge', d3.forceManyBody())
       .force('x', d3.forceX())
@@ -85,7 +85,7 @@ function SiteGraphContent({ data, onSelectNode }) {
       .attr('r', 5)
       .attr('fill', (d) => color(d.group.toString()))
 
-    node.append('title').text((d) => d.id)
+    node.append('title').text((d) => d.url)
 
     // Add click behavior.
     node.on('click', (_, d) => onSelectNode({ ...d }))
