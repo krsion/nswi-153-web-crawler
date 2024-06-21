@@ -5,7 +5,7 @@
 // The types are a pain in the ass, so no TS here; it just works, trust me bro
 
 import * as d3 from 'd3'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 function SiteGraphContent({ data, onSelectNode }) {
   const svgRef = useRef()
@@ -88,7 +88,14 @@ function SiteGraphContent({ data, onSelectNode }) {
     node.append('title').text((d) => d.url)
 
     // Add click behavior.
-    node.on('click', (_, d) => onSelectNode({ ...d }))
+    node.on('click', (_, d) => {
+      svg
+        .selectAll('circle')
+        .attr('fill', (dd) =>
+          color((dd.url == d.url ? 3 : dd.group).toString())
+        )
+      onSelectNode({ ...d })
+    })
 
     // Add a drag behavior.
     node.call(
