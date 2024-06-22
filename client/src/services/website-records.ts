@@ -22,6 +22,8 @@ export interface WebsiteRecord {
   isActive: boolean
   tags?: Tag[]
   executions?: Execution[]
+  lastExecutionStartDate: string | null | undefined
+  lastExecutionStatus: string | null | undefined
 }
 
 export function periodicityToString(day: number, hour: number, minute: number) {
@@ -64,6 +66,8 @@ export async function addRecord(
     periodicityHour: hours,
     periodicityDay: days,
     tags: [...new Set(tags)],
+    lastExecutionStartDate: undefined,
+    lastExecutionStatus: undefined,
   }
 
   const response = await fetch('./api/WebsiteRecords', {
@@ -102,6 +106,8 @@ export async function updateRecord(
     periodicityHour: hours,
     periodicityDay: days,
     tags: [...new Set(tags)],
+    lastExecutionStartDate: undefined,
+    lastExecutionStatus: undefined,
   }
 
   const response = await fetch(`./api/WebsiteRecords/${id}`, {

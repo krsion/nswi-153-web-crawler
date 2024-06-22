@@ -6,7 +6,7 @@ import {
   RecordsContext,
 } from './SiteManagementContext'
 import {
-  ExecutionStatus,
+  // ExecutionStatus,
   periodicityToString,
   WebsiteRecord,
 } from '../services/website-records'
@@ -36,18 +36,12 @@ function TableRow({ record, counter }: TableRowProps) {
       <Table.Cell>{record.label}</Table.Cell>
       <Table.Cell>{record.isActive ? 'active' : 'inactive'}</Table.Cell>
       <Table.Cell>
-        {record.executions !== undefined && record.executions?.length > 0
-          ? new Date(
-              record.executions[record.executions.length - 1].endTime
-            ).toLocaleString()
+        {record.lastExecutionStartDate
+          ? new Date(record.lastExecutionStartDate).toLocaleString()
           : 'No data'}
       </Table.Cell>
       <Table.Cell>
-        {record.executions !== undefined && record.executions?.length > 0
-          ? ExecutionStatus[
-              record.executions[record.executions.length - 1].status
-            ]
-          : 'No data'}
+        {record.lastExecutionStatus ? record.lastExecutionStatus : 'No data'}
       </Table.Cell>
       <Table.Cell>{record.tags?.join(', ')}</Table.Cell>
       <Table.Cell>
