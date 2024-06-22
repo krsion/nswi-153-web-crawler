@@ -7,17 +7,45 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Server.Migrations
 {
     /// <inheritdoc />
-    public partial class AddExecutionManagement : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<bool>(
-                name: "IsActive",
-                table: "WebsiteRecords",
-                type: "boolean",
-                nullable: false,
-                defaultValue: false);
+            migrationBuilder.CreateTable(
+                name: "Tags",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Name = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Tags", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "WebsiteRecords",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Url = table.Column<string>(type: "text", nullable: true),
+                    BoundaryRegExp = table.Column<string>(type: "text", nullable: true),
+                    PeriodicityMinute = table.Column<int>(type: "integer", nullable: false),
+                    PeriodicityHour = table.Column<int>(type: "integer", nullable: false),
+                    PeriodicityDay = table.Column<int>(type: "integer", nullable: false),
+                    Label = table.Column<string>(type: "text", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    ManuallySchedulled = table.Column<bool>(type: "boolean", nullable: false),
+                    LastExecutionStartDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    LastExecutionStatus = table.Column<int>(type: "integer", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_WebsiteRecords", x => x.Id);
+                });
 
             migrationBuilder.CreateTable(
                 name: "CrawledWebsites",
@@ -65,6 +93,30 @@ namespace Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "TagWebsiteRecord",
+                columns: table => new
+                {
+                    TagsId = table.Column<int>(type: "integer", nullable: false),
+                    WebsiteRecordsId = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TagWebsiteRecord", x => new { x.TagsId, x.WebsiteRecordsId });
+                    table.ForeignKey(
+                        name: "FK_TagWebsiteRecord_Tags_TagsId",
+                        column: x => x.TagsId,
+                        principalTable: "Tags",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_TagWebsiteRecord_WebsiteRecords_WebsiteRecordsId",
+                        column: x => x.WebsiteRecordsId,
+                        principalTable: "WebsiteRecords",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "WebsiteLinks",
                 columns: table => new
                 {
@@ -95,6 +147,11 @@ namespace Server.Migrations
                 column: "WebsiteId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_TagWebsiteRecord_WebsiteRecordsId",
+                table: "TagWebsiteRecord",
+                column: "WebsiteRecordsId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_WebsiteLinks_CrawledWebsiteId",
                 table: "WebsiteLinks",
                 column: "CrawledWebsiteId");
@@ -107,14 +164,19 @@ namespace Server.Migrations
                 name: "Executions");
 
             migrationBuilder.DropTable(
+                name: "TagWebsiteRecord");
+
+            migrationBuilder.DropTable(
                 name: "WebsiteLinks");
+
+            migrationBuilder.DropTable(
+                name: "Tags");
 
             migrationBuilder.DropTable(
                 name: "CrawledWebsites");
 
-            migrationBuilder.DropColumn(
-                name: "IsActive",
-                table: "WebsiteRecords");
+            migrationBuilder.DropTable(
+                name: "WebsiteRecords");
         }
     }
 }

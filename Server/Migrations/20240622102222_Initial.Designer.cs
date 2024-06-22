@@ -5,15 +5,15 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using WebCrawler.Server.SiteManagement.Models;
+using WebCrawler;
 
 #nullable disable
 
 namespace Server.Migrations
 {
     [DbContext(typeof(SiteManagementDbContext))]
-    [Migration("20240608155640_AddExecutionManagement")]
-    partial class AddExecutionManagement
+    [Migration("20240622102222_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -40,7 +40,7 @@ namespace Server.Migrations
                     b.ToTable("TagWebsiteRecord");
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.ExecutionManagement.CrawledWebsite", b =>
+            modelBuilder.Entity("WebCrawler.CrawledWebsite", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -67,7 +67,7 @@ namespace Server.Migrations
                     b.ToTable("CrawledWebsites");
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.ExecutionManagement.Execution", b =>
+            modelBuilder.Entity("WebCrawler.Execution", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -97,7 +97,24 @@ namespace Server.Migrations
                     b.ToTable("Executions");
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.ExecutionManagement.WebsiteLink", b =>
+            modelBuilder.Entity("WebCrawler.Tag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("WebCrawler.WebsiteLink", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -118,23 +135,7 @@ namespace Server.Migrations
                     b.ToTable("WebsiteLinks");
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.SiteManagement.Models.Tag", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Tag");
-                });
-
-            modelBuilder.Entity("WebCrawler.Server.SiteManagement.Models.WebsiteRecord", b =>
+            modelBuilder.Entity("WebCrawler.WebsiteRecord", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -150,6 +151,15 @@ namespace Server.Migrations
 
                     b.Property<string>("Label")
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("LastExecutionStartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("LastExecutionStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("ManuallySchedulled")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("PeriodicityDay")
                         .HasColumnType("integer");
@@ -170,22 +180,22 @@ namespace Server.Migrations
 
             modelBuilder.Entity("TagWebsiteRecord", b =>
                 {
-                    b.HasOne("WebCrawler.Server.SiteManagement.Models.Tag", null)
+                    b.HasOne("WebCrawler.Tag", null)
                         .WithMany()
                         .HasForeignKey("TagsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("WebCrawler.Server.SiteManagement.Models.WebsiteRecord", null)
+                    b.HasOne("WebCrawler.WebsiteRecord", null)
                         .WithMany()
                         .HasForeignKey("WebsiteRecordsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.ExecutionManagement.CrawledWebsite", b =>
+            modelBuilder.Entity("WebCrawler.CrawledWebsite", b =>
                 {
-                    b.HasOne("WebCrawler.Server.SiteManagement.Models.WebsiteRecord", "Origin")
+                    b.HasOne("WebCrawler.WebsiteRecord", "Origin")
                         .WithMany("CrawledWebsites")
                         .HasForeignKey("OriginId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -194,9 +204,9 @@ namespace Server.Migrations
                     b.Navigation("Origin");
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.ExecutionManagement.Execution", b =>
+            modelBuilder.Entity("WebCrawler.Execution", b =>
                 {
-                    b.HasOne("WebCrawler.Server.SiteManagement.Models.WebsiteRecord", "Website")
+                    b.HasOne("WebCrawler.WebsiteRecord", "Website")
                         .WithMany("Executions")
                         .HasForeignKey("WebsiteId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -205,9 +215,9 @@ namespace Server.Migrations
                     b.Navigation("Website");
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.ExecutionManagement.WebsiteLink", b =>
+            modelBuilder.Entity("WebCrawler.WebsiteLink", b =>
                 {
-                    b.HasOne("WebCrawler.Server.ExecutionManagement.CrawledWebsite", "CrawledWebsite")
+                    b.HasOne("WebCrawler.CrawledWebsite", "CrawledWebsite")
                         .WithMany("Links")
                         .HasForeignKey("CrawledWebsiteId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -216,12 +226,12 @@ namespace Server.Migrations
                     b.Navigation("CrawledWebsite");
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.ExecutionManagement.CrawledWebsite", b =>
+            modelBuilder.Entity("WebCrawler.CrawledWebsite", b =>
                 {
                     b.Navigation("Links");
                 });
 
-            modelBuilder.Entity("WebCrawler.Server.SiteManagement.Models.WebsiteRecord", b =>
+            modelBuilder.Entity("WebCrawler.WebsiteRecord", b =>
                 {
                     b.Navigation("CrawledWebsites");
 

@@ -1,8 +1,6 @@
 using System.Text.Json.Serialization;
 
-using WebCrawler.Server.SiteManagement.Models;
-
-namespace WebCrawler.Server.ExecutionManagement
+namespace WebCrawler
 {
     public sealed class Execution
 

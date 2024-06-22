@@ -1,6 +1,4 @@
-using WebCrawler.Server.SiteManagement.Models;
-
-namespace WebCrawler.Server.ExecutionManagement
+namespace WebCrawler
 {
     public class CrawledWebsite
     {

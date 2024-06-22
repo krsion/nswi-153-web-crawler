@@ -3,9 +3,7 @@ using System.Text.RegularExpressions;
 
 using Microsoft.EntityFrameworkCore;
 
-using WebCrawler.Server.SiteManagement.Models;
-
-namespace WebCrawler.Server.ExecutionManagement
+namespace WebCrawler
 {
     public class Executor
     {
@@ -65,7 +63,7 @@ namespace WebCrawler.Server.ExecutionManagement
                 var toCrawl = context.WebsiteRecords
                     .Include(record => record.Executions)
                     // .ToList();
-                // var toCrawl = toCrawl0
+                    // var toCrawl = toCrawl0
                     .Where(WebsiteRecord.NeedsCrawling)
                     .ToList(); // list conversion is important for multiple enumeration
 

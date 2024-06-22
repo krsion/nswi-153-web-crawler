@@ -1,8 +1,4 @@
-using System.Text.RegularExpressions;
-
-using WebCrawler.Server.ExecutionManagement;
-
-namespace WebCrawler.Server.SiteManagement.Dtos
+namespace WebCrawler
 {
     public class WebsiteRecordDto
     {

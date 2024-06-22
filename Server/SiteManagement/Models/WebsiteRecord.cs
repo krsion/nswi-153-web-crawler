@@ -1,9 +1,7 @@
 using System.Collections;
 using System.Text.RegularExpressions;
 
-using WebCrawler.Server.ExecutionManagement;
-
-namespace WebCrawler.Server.SiteManagement.Models
+namespace WebCrawler
 {
     public class WebsiteRecord
     {

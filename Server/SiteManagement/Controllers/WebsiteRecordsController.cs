@@ -8,10 +8,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-using WebCrawler.Server.SiteManagement.Dtos;
-using WebCrawler.Server.SiteManagement.Models;
 
-namespace Server.SiteManagement.Controllers
+namespace WebCrawler
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -30,8 +28,6 @@ namespace Server.SiteManagement.Controllers
         {
             return await _context.WebsiteRecords
                 .Include(r => r.Tags)
-                .Include(r => r.Executions)
-                .ThenInclude(e => e.LastOrDefault())
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();

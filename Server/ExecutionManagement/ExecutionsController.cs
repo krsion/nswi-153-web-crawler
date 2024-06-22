@@ -1,11 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-using WebCrawler.Server.ExecutionManagement;
-using WebCrawler.Server.SiteManagement;
-using WebCrawler.Server.SiteManagement.Models;
-
-namespace Server.ExecutionManagement
+namespace WebCrawler
 {
     [Route("api/[controller]")]
     [ApiController]

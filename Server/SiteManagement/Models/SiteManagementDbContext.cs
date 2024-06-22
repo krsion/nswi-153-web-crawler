@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-using WebCrawler.Server.ExecutionManagement;
-
-namespace WebCrawler.Server.SiteManagement.Models
+namespace WebCrawler
 {
     public class SiteManagementDbContext : DbContext
     {

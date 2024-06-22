@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace WebCrawler.Server.SiteManagement.Models
+namespace WebCrawler
 {
     [JsonConverter(typeof(TagConverter))]
     public class Tag
