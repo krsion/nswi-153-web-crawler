@@ -26,6 +26,7 @@ namespace WebCrawler
             var optBuilder = new DbContextOptionsBuilder<SiteManagementDbContext>();
             ConfigureOptions(optBuilder);
             var executor = new Executor(optBuilder.Options);
+            Query.SetDbContextOptions(optBuilder.Options);
 
             var app = builder.Build();
 
