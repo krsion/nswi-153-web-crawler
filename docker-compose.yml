@@ -9,9 +9,8 @@ services:
       context: ./Server
     ports:
       - 5013:5013
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__SiteManagementDbContext=Server=db:5432;Database=webcrawlerdb;User Id=admin;Password=password;
+    env_file:
+      - .env
   client:
     image: client
     build:
@@ -24,10 +23,8 @@ services:
       - 5432:5432
     volumes:
       - ~/apps/postgres:/var/lib/postgresql/data
-    environment:
-      - POSTGRES_PASSWORD=password
-      - POSTGRES_USER=admin
-      - POSTGRES_DB=webcrawlerdb
+    env_file:
+      - .env
   adminer:
     image: adminer
     restart: always
