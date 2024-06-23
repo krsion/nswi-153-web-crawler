@@ -39,7 +39,7 @@ namespace WebCrawler
 
             //app.UseHttpsRedirection();
             app.MapControllers();
-            app.MapGraphQL();
+            app.MapGraphQL(path: "/api/graphql");
 
 
             executor.Launch();

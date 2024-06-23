@@ -5,29 +5,10 @@
 // The types are a pain in the ass, so no TS here; it just works, trust me bro
 
 import * as d3 from 'd3'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 
 function SiteGraphContent({ data, onSelectNode }) {
   const svgRef = useRef()
-
-  // TODO: remove placeholder data
-  data = {
-    nodes: [
-      { index: undefined, url: 'a', group: 0 },
-      { index: undefined, url: 'b', group: 1 },
-      { index: undefined, url: 'c', group: 2 },
-      { index: undefined, url: 'd', group: 1 },
-      { index: undefined, url: 'e', group: 0 },
-      { index: undefined, url: 'f', group: 0 },
-    ],
-    links: [
-      { source: 'c', target: 'a' },
-      { source: 'c', target: 'b' },
-      { source: 'c', target: 'd' },
-      { source: 'd', target: 'e' },
-      { source: 'd', target: 'f' },
-    ],
-  }
 
   // Specify the dimensions of the chart.
   const width = 928

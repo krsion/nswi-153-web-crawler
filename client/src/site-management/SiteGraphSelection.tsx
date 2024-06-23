@@ -15,6 +15,7 @@ function SiteGraphSelection({
 
   // not crawled
   if (selection.group == 0) {
+    // TODO: implement New Website Record button
     return (
       <>
         <>{selection.url}</>
@@ -24,20 +25,24 @@ function SiteGraphSelection({
   }
 
   // crawled
+  // TODO: implement New Execution button
   const displayedRecords = websiteRecords
     .filter((r) => selection.recordIds.has(r.id))
     .map((r) => (
-      <li>
+      <li key={r.id}>
         Record {r.id} <button>New Execution</button>
       </li>
     ))
 
   return (
-    <>
-      <>{selection.url}</>
-      <>Last crawled at {selection.crawlTime}</>
+    <div>
+      <h4>{selection.url}</h4>
+      <p>
+        <em>Last crawled at {selection.crawlTime!.toString()}</em>
+      </p>
+      <p>Records:</p>
       <ul>{displayedRecords}</ul>
-    </>
+    </div>
   )
 }
 
