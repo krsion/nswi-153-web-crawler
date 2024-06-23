@@ -2,10 +2,7 @@
 
 using Microsoft.EntityFrameworkCore;
 
-using WebCrawler.Server.ExecutionManagement;
-using WebCrawler.Server.SiteManagement.Models;
-
-namespace WebCrawler.Server
+namespace WebCrawler
 {
     internal sealed class Program
     {
@@ -18,6 +15,7 @@ namespace WebCrawler.Server
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Services.AddGraphQLServer().AddQueryType<Query>();
 
             Action<DbContextOptionsBuilder> ConfigureOptions = options =>
             {
@@ -28,6 +26,7 @@ namespace WebCrawler.Server
             var optBuilder = new DbContextOptionsBuilder<SiteManagementDbContext>();
             ConfigureOptions(optBuilder);
             var executor = new Executor(optBuilder.Options);
+            Query.SetDbContextOptions(optBuilder.Options);
 
             var app = builder.Build();
 
@@ -40,12 +39,14 @@ namespace WebCrawler.Server
 
             //app.UseHttpsRedirection();
             app.MapControllers();
+            app.MapGraphQL();
+
 
             executor.Launch();
 
-#if TEST_EXECUTOR
+            //#if TEST_EXECUTOR
             ExecutorTest.RunTest(optBuilder.Options);
-#endif
+            //#endif
 
             app.Run();
         }

@@ -17,6 +17,12 @@
     "editor.defaultFormatter": "vscode.json-language-features"
   },
   "[typescriptreact]": {
-    "editor.defaultFormatter": "vscode.typescript-language-features"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   }, // optional but recommended,
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }, // optional but recommended,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always"
+  },
 }

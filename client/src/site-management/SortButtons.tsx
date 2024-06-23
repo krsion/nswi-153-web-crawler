@@ -7,7 +7,7 @@ function SortButtons() {
     useContext(RecordsContext)
   const { setPageNumber } = useContext(PaginationContext)
   const [urlOrder, setUrlOrder] = useState(1)
-  // const [execOrder, setExecOrder] = useState(1) ready for changes
+  const [execOrder, setExecOrder] = useState(1)
 
   function sortByUrl() {
     const copy = records.sort((a, b) => a.url.localeCompare(b.url) * urlOrder)
@@ -16,12 +16,21 @@ function SortButtons() {
     setPageNumber(1)
   }
 
-  /**
-   * TO DO: add functionality (after BE API changes)
-   */
   function sortByLastExec() {
-    const copy = records
+    const copy = records.sort((a, b) => {
+      if (
+        !a.executions ||
+        !b.executions ||
+        a.executions.length === 0 ||
+        b.executions.length === 0
+      )
+        return 1
+      const aTime = new Date(a.executions[a.executions.length - 1].endTime)
+      const bTime = new Date(b.executions[b.executions.length - 1].endTime)
+      return (bTime.getTime() - aTime.getTime()) * execOrder
+    })
     setRecords([...copy])
+    setExecOrder(-1 * execOrder)
     setPageNumber(1)
   }
 

@@ -4,12 +4,12 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-using WebCrawler.Server.SiteManagement.Models;
 
-namespace Server.SiteManagement.Controllers
+namespace WebCrawler
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -24,11 +24,14 @@ namespace Server.SiteManagement.Controllers
 
         // GET: api/WebsiteRecords
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<WebsiteRecord>>> GetWebsiteRecords()
+        public async Task<ActionResult<IEnumerable<WebsiteRecord>>> GetWebsiteRecords(int pageNumber = 1, int pageSize = 20)
         {
-            return await _context.WebsiteRecords.ToListAsync();
+            return await _context.WebsiteRecords
+                .Include(r => r.Tags)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
         }
-
         // GET: api/WebsiteRecords/5
         [HttpGet("{id}")]
         public async Task<ActionResult<WebsiteRecord>> GetWebsiteRecord(int id)
@@ -37,6 +40,7 @@ namespace Server.SiteManagement.Controllers
             var websiteRecord = await _context.WebsiteRecords
                 // .Include(r => r.CrawledWebsites)
                 .Include(r => r.Executions)
+                .Include(r => r.Tags)
                 .Where(r => r.Id == id)
                 .FirstOrDefaultAsync();
 
@@ -48,56 +52,98 @@ namespace Server.SiteManagement.Controllers
             return websiteRecord;
         }
 
+        [HttpGet("{id}/Execute")]
+        public async Task<IActionResult> ExecuteWebsiteRecord(int id)
+        {
+            var websiteRecord = await _context.WebsiteRecords
+                .Include(r => r.Executions)
+                .Where(r => r.Id == id)
+                .ExecuteUpdateAsync(setters =>
+                    setters.SetProperty(r => r.ManuallySchedulled, true));
+
+            return NoContent();
+        }
+
         // PUT: api/WebsiteRecords/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutWebsiteRecord(int id, WebsiteRecord websiteRecord)
+        public async Task<IActionResult> PutWebsiteRecord(int id, WebsiteRecordDto websiteRecord)
         {
             if (websiteRecord == null)
             {
                 return BadRequest();
             }
 
-            if (id != websiteRecord.Id)
+            if (websiteRecord.Id is not null && websiteRecord.Id != id)
             {
                 return BadRequest();
             }
 
-            _context.Entry(websiteRecord).State = EntityState.Modified;
+            var record = _context.WebsiteRecords
+                .Include(r => r.Tags)
+                .ThenInclude(t => t.WebsiteRecords)
+                .Single(r => r.Id == id);
 
-            try
+            if (record == null)
             {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!WebsiteRecordExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                return NotFound();
             }
 
+            var tagsToCreate = websiteRecord.Tags.Where(tag => !_context.Tags.Any(t => t.Name == tag));
+            var tagsToRemove = record.Tags
+                .Where(t => websiteRecord.Tags is null ? true : !websiteRecord.Tags.Contains(t.Name))
+                .Where(t => t.WebsiteRecords?.Count() <= 1)
+                .ToList();
+
+            _context.Tags.AddRange(tagsToCreate.Select(tag => new Tag { Name = tag }));
+            _context.Tags.RemoveRange(tagsToRemove);
+            await _context.SaveChangesAsync();
+
+            record.BoundaryRegExp = websiteRecord.BoundaryRegExp;
+            record.Url = websiteRecord.Url;
+            record.Label = websiteRecord.Label;
+            record.IsActive = websiteRecord.IsActive;
+            record.PeriodicityDay = websiteRecord.PeriodicityDay;
+            record.PeriodicityHour = websiteRecord.PeriodicityHour;
+            record.PeriodicityMinute = websiteRecord.PeriodicityMinute;
+            record.Tags = _context.Tags.Where(t => websiteRecord.Tags.Contains(t.Name)).ToList();
+            _context.Entry(record).State = EntityState.Modified;
+            _context.Entry(record).Collection(r => r.Tags).IsModified = true;
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
         // POST: api/WebsiteRecords
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<WebsiteRecord>> PostWebsiteRecord(WebsiteRecord websiteRecord)
+        public async Task<ActionResult<WebsiteRecord>> PostWebsiteRecord(WebsiteRecordDto websiteRecord)
         {
             if (websiteRecord == null)
             {
                 return BadRequest();
             }
+            var tags = new List<Tag>();
+            if (websiteRecord.Tags != null)
+            {
+                _context.Tags.AddRange(websiteRecord.Tags.Where(tag => !_context.Tags.Any(t => t.Name == tag)).Select(tag => new Tag { Name = tag }));
+                await _context.SaveChangesAsync();
+                tags = _context.Tags.Where(t => websiteRecord.Tags.Contains(t.Name)).ToList();
+            }
 
-            _context.WebsiteRecords.Add(websiteRecord);
+            _context.Add(new WebsiteRecord()
+            {
+                BoundaryRegExp = websiteRecord.BoundaryRegExp,
+                Url = websiteRecord.Url,
+                Label = websiteRecord.Label,
+                IsActive = websiteRecord.IsActive,
+                PeriodicityDay = websiteRecord.PeriodicityDay,
+                PeriodicityHour = websiteRecord.PeriodicityHour,
+                PeriodicityMinute = websiteRecord.PeriodicityMinute,
+                Tags = tags
+            });
+
             await _context.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(websiteRecord), new { id = websiteRecord.Id }, websiteRecord);
+            return Created();
         }
 
         // DELETE: api/WebsiteRecords/5

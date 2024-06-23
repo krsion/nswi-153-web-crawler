@@ -3,9 +3,7 @@ using System.Text.RegularExpressions;
 
 using Microsoft.EntityFrameworkCore;
 
-using WebCrawler.Server.SiteManagement.Models;
-
-namespace WebCrawler.Server.ExecutionManagement
+namespace WebCrawler
 {
     public class Executor
     {
@@ -19,7 +17,7 @@ namespace WebCrawler.Server.ExecutionManagement
 
         static readonly HttpClient Http;
         static readonly Regex TitleRegex = new("<title>([^<>]*)</title>");
-        static readonly Regex LinkRegex = new("<a[^>]*href=\"(.*)\"[^>]*>");
+        static readonly Regex LinkRegex = new("<a[^>]*href=\"(.*?)\"[^>]*>");
 
         static Executor()
         {
@@ -60,11 +58,12 @@ namespace WebCrawler.Server.ExecutionManagement
                 using var context = CreateContext();
                 using var tx = await context.Database.BeginTransactionAsync();
 
-                var toCrawl0 = context.WebsiteRecords
+                // Commented out: optional debugging query
+                // var toCrawl0 = context.WebsiteRecords
+                var toCrawl = context.WebsiteRecords
                     .Include(record => record.Executions)
-                    .ToList();
-
-                var toCrawl = toCrawl0
+                    // .ToList();
+                    // var toCrawl = toCrawl0
                     .Where(WebsiteRecord.NeedsCrawling)
                     .ToList(); // list conversion is important for multiple enumeration
 
@@ -72,14 +71,19 @@ namespace WebCrawler.Server.ExecutionManagement
 
                 for (int i = 0; i < toCrawl.Count; i++)
                 {
+                    var record = toCrawl[i];
+                    var startDate = DateTime.UtcNow;
                     var execution = new Execution
                     {
-                        Website = toCrawl[i],
-                        StartTime = DateTime.UtcNow,
+                        Website = record,
+                        StartTime = startDate,
                         EndTime = default,
                         SitesCrawled = 0,
                         Status = Execution.ExecutionStatus.InProgress
                     };
+                    record.LastExecutionStatus = Execution.ExecutionStatus.InProgress;
+                    record.LastExecutionStartDate = startDate;
+                    context.Entry(record).State = EntityState.Modified;
                     context.Executions.Add(execution);
                     executions[i] = execution;
                 }
@@ -165,11 +169,8 @@ namespace WebCrawler.Server.ExecutionManagement
             if (website == null || execution == null) { return; }
             Log("Crawling from " + website.Url);
 
-            var previousData = context.CrawledWebsites.Where(w => w.OriginId == websiteId);
-            foreach (var w in previousData)
-            {
-                context.Remove(w);
-            }
+            // delete previous data
+            context.CrawledWebsites.Where(w => w.OriginId == websiteId).ExecuteDelete();
 
             var crawledSiteUrls = new HashSet<Uri>();
             var toCrawl = new Queue<Uri>();
@@ -186,6 +187,8 @@ namespace WebCrawler.Server.ExecutionManagement
                 sitesCrawled++;
             }
 
+            website.ManuallySchedulled = false;
+            website.LastExecutionStatus = Execution.ExecutionStatus.Success;
             execution.SitesCrawled = sitesCrawled;
             execution.EndTime = DateTime.UtcNow;
             execution.Status = Execution.ExecutionStatus.Success;

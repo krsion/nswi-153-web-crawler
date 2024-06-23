@@ -1,7 +1,6 @@
-using WebCrawler.Server.SiteManagement.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace WebCrawler.Server.ExecutionManagement
+namespace WebCrawler
 {
     public static class ExecutorTest
     {

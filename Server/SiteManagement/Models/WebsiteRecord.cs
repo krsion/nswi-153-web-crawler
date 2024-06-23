@@ -1,8 +1,7 @@
+using System.Collections;
 using System.Text.RegularExpressions;
 
-using WebCrawler.Server.ExecutionManagement;
-
-namespace WebCrawler.Server.SiteManagement.Models
+namespace WebCrawler
 {
     public class WebsiteRecord
     {
@@ -14,9 +13,12 @@ namespace WebCrawler.Server.SiteManagement.Models
         public int PeriodicityDay { get; set; }
         public string? Label { get; set; }
         public bool IsActive { get; set; }
-        public IEnumerable<Tag>? Tags { get; set; }
+        public bool ManuallySchedulled { get; set; }
+        public ICollection<Tag> Tags { get; set; } = new List<Tag>();
         public ICollection<CrawledWebsite> CrawledWebsites { get; } = new List<CrawledWebsite>();
         public ICollection<Execution> Executions { get; } = new List<Execution>();
+        public DateTime? LastExecutionStartDate { get; set; }
+        public Execution.ExecutionStatus? LastExecutionStatus { get; set; }
 
         #region DynamicGetters
 
@@ -28,13 +30,20 @@ namespace WebCrawler.Server.SiteManagement.Models
 
         public static bool NeedsCrawling(WebsiteRecord record)
         {
-            if (!record.IsActive) {  return false; }
+            if (record.ManuallySchedulled &&
+                (
+                    record.LastExecutionStatus == null ||
+                    record.LastExecutionStatus != Execution.ExecutionStatus.InProgress
+                )
+            ) { return true; }
 
             var lastExecution = GetLastExecution(record);
 
+            if (!record.IsActive) { return false; }
+
             if (lastExecution == null) { return true; }
 
-            if (lastExecution.Status == Execution.ExecutionStatus.InProgress) { return false; }
+            if (record.LastExecutionStatus == Execution.ExecutionStatus.InProgress) { return false; }
 
             return lastExecution.EndTime + GetPeriodicity(record) < DateTime.UtcNow;
         }

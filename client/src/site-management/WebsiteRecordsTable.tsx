@@ -5,7 +5,11 @@ import {
   RECORDS_PER_PAGE,
   RecordsContext,
 } from './SiteManagementContext'
-import { periodicityToString, WebsiteRecord } from '../services/website-records'
+import {
+  // ExecutionStatus,
+  periodicityToString,
+  WebsiteRecord,
+} from '../services/website-records'
 import { DeleteRecordButton, ModifyRecordButton } from './RecordButtons'
 
 interface TableRowProps {
@@ -15,7 +19,6 @@ interface TableRowProps {
 
 function TableRow({ record, counter }: TableRowProps) {
   const { pageNumber } = useContext(PaginationContext)
-  const tags = record.tags?.map((tag) => tag.name)
 
   return (
     <Table.Row
@@ -31,10 +34,16 @@ function TableRow({ record, counter }: TableRowProps) {
         )}
       </Table.Cell>
       <Table.Cell>{record.label}</Table.Cell>
-      {record.active !== undefined && (
-        <Table.Cell>{record.active ? 'active' : 'inactive'}</Table.Cell>
-      )}
-      <Table.Cell>{tags}</Table.Cell>
+      <Table.Cell>{record.isActive ? 'active' : 'inactive'}</Table.Cell>
+      <Table.Cell>
+        {record.lastExecutionStartDate
+          ? new Date(record.lastExecutionStartDate).toLocaleString()
+          : 'No data'}
+      </Table.Cell>
+      <Table.Cell>
+        {record.lastExecutionStatus ? record.lastExecutionStatus : 'No data'}
+      </Table.Cell>
+      <Table.Cell>{record.tags?.join(', ')}</Table.Cell>
       <Table.Cell>
         <DeleteRecordButton recordId={record.id} />
       </Table.Cell>
@@ -45,17 +54,11 @@ function TableRow({ record, counter }: TableRowProps) {
   )
 }
 
-/**
- * TO DO: add modify record
- */
 function WebsiteRecordTable() {
   const { records, urlFilter, labelFilter, tagFilter } =
     useContext(RecordsContext)
   const { pageNumber, setPageNumber, maxPage, setMaxPage } =
     useContext(PaginationContext)
-
-  // remove this later
-  console.log(records)
 
   const header = (
     <>
@@ -65,13 +68,12 @@ function WebsiteRecordTable() {
       </Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>Periodicity (d:hh:mm)</Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>Label</Table.ColumnHeaderCell>
-      {records.length > 0 && records[0].active !== undefined && (
-        <Table.ColumnHeaderCell>Active</Table.ColumnHeaderCell>
-      )}
-      {false && ( // prepare for future
-        <Table.ColumnHeaderCell>Last execution</Table.ColumnHeaderCell>
-      )}
+      <Table.ColumnHeaderCell>Active</Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell>Last execution time</Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell>Last execution status</Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>Tags</Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell></Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell></Table.ColumnHeaderCell>
     </>
   )
 
