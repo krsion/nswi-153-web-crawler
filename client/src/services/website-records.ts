@@ -121,3 +121,8 @@ export async function deleteRecord(id: number): Promise<boolean> {
   })
   return response.ok
 }
+
+export async function executeRecord(id: number): Promise<boolean> {
+  const response = await fetch(`./api/WebsiteRecords/${id}/Execute`)
+  return response.ok
+}

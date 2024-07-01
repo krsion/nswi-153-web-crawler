@@ -2,6 +2,7 @@ import { Table } from '@radix-ui/themes'
 import { Execution } from '../services/executions'
 import { useContext } from 'react'
 import { ExecutionsContext } from './ExecutionManagementContext'
+import { FilterRecord } from './FilterButtons'
 
 interface TableRowProps {
   execution: Execution
@@ -15,6 +16,9 @@ function TableRow({ execution }: TableRowProps) {
       <Table.Cell>{new Date(execution.startTime).toLocaleString()}</Table.Cell>
       <Table.Cell>{new Date(execution.endTime).toLocaleString()}</Table.Cell>
       <Table.Cell>{execution.sitesCrawled}</Table.Cell>
+      <Table.Cell>
+        <FilterRecord id={execution.websiteId} />
+      </Table.Cell>
     </Table.Row>
   )
 }
@@ -28,6 +32,7 @@ function ExecutionTable() {
       <Table.ColumnHeaderCell>Start time</Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>End time</Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>Sites crawled</Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell></Table.ColumnHeaderCell>
     </>
   )
 

@@ -6,6 +6,8 @@ interface EC {
   page: number
   setPage: (v: number) => void
   isNextPage: boolean
+  filterId?: number
+  setFilterId: (v?: number) => void
 }
 
 export const ExecutionsContext = createContext<EC>({
@@ -15,4 +17,8 @@ export const ExecutionsContext = createContext<EC>({
     return
   },
   isNextPage: true,
+  filterId: undefined,
+  setFilterId: () => {
+    return
+  },
 })
