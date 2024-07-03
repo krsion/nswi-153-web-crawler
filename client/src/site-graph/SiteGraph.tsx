@@ -56,7 +56,7 @@ function SiteGraph() {
     getAllRecords().then((rs) => setWebsiteData(rs))
     getNodes(activeIds).then((ns) => setGraphData(ns))
     console.log('update')
-  }, [activeIds]) // updateTime, activeIds
+  }, [activeIds]) // updateTime
 
   function selectNode(node: SiteNodeDatum) {
     setSelection(node)

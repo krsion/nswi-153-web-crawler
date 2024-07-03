@@ -30,6 +30,5 @@ export async function getExecutions(
   const response = await fetch('./api/Executions?' + params)
   if (!response.ok) return []
   const data = await response.json()
-  //console.log(data)
   return data.data
 }
