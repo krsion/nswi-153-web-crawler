@@ -289,7 +289,6 @@ interface SimpleTextFieldProps {
     | 'month'
     | 'password'
     | 'week'
-    | undefined
   onInput: (event: FormEvent<HTMLInputElement>) => void
 }
 
@@ -301,10 +300,8 @@ function SimpleTextField({
   onInput,
 }: SimpleTextFieldProps) {
   return (
-    <label>
-      <Text as="div" size="2" mb="1" weight="bold">
-        {name}
-      </Text>
+    <Text as="label" size="2" mb="1" weight="bold">
+      {name}
       <TextField.Root
         name={name}
         type={type}
@@ -312,7 +309,7 @@ function SimpleTextField({
         placeholder={placeholder}
         onInput={onInput}
       />
-    </label>
+    </Text>
   )
 }
 
@@ -326,10 +323,8 @@ function ActiveRadioButtons({
   defaultValue = true,
 }: ActiveRadioButtonsProps) {
   return (
-    <label>
-      <Text as="div" size="2" mb="1" weight="bold">
-        Active
-      </Text>
+    <Text as="label" size="2" mb="1" weight="bold">
+      Active
       <Flex align="start" direction="column" gap="1">
         <Flex asChild gap="2">
           <Text as="label" size="2">
@@ -355,7 +350,7 @@ function ActiveRadioButtons({
           </Text>
         </Flex>
       </Flex>
-    </label>
+    </Text>
   )
 }
 
