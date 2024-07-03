@@ -46,18 +46,22 @@ namespace WebCrawler
                 .Select(w => new Node(_context, w));
         }
 
-        public WebPage Owner() => new (_context.WebsiteRecords.Find(OwnerId)!);
+        public WebPage Owner() => new(_context.WebsiteRecords.Find(OwnerId)!);
 
-        public Node(SiteManagementDbContext context, CrawledWebsite crawledWebsite) {
+        public Node(SiteManagementDbContext context, CrawledWebsite crawledWebsite)
+        {
             _context = context;
             Url = crawledWebsite.Url!.ToString();
             OwnerId = crawledWebsite.OriginId;
-            if (crawledWebsite.Title != null) { // equivalent to "was crawled"
+            if (crawledWebsite.Title != null)
+            { // equivalent to "was crawled"
                 Title = crawledWebsite.Title;
                 CrawlTime = crawledWebsite.CrawlTime.ToString(CultureInfo.InvariantCulture);
                 _linkUrls = crawledWebsite.Links.Select(l => l.Destination!).ToList();
                 LinkUrls = _linkUrls.Select(url => url.ToString());
-            } else {
+            }
+            else
+            {
                 Title = null;
                 CrawlTime = null;
                 _linkUrls = [];
@@ -83,7 +87,9 @@ namespace WebCrawler
             if (s_options == null) { return []; }
             var context = new SiteManagementDbContext(s_options);
 
-            return context.WebsiteRecords.Select(w => new WebPage(w));
+            return context.WebsiteRecords
+                .Include(s => s.Tags)
+                .Select(w => new WebPage(w));
         }
 
         public IEnumerable<Node> GetNodes([ID] IEnumerable<int>? webPages)
