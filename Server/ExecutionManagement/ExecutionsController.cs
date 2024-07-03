@@ -18,6 +18,7 @@ namespace WebCrawler
         public async Task<ActionResult<object>> GetExecutions(int pageNumber = 1, int pageSize = 20, int? websiteRecordId = null)
         {
             var executions = websiteRecordId.HasValue ? _context.Executions.Where(e => e.WebsiteId == websiteRecordId) : _context.Executions;
+            executions = executions.OrderByDescending(e => e.Id);
             var totalCount = await executions.CountAsync();
             var data = await executions
                 .Include(e => e.Website)
