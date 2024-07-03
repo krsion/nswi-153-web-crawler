@@ -10,7 +10,7 @@ import {
   periodicityToString,
   WebsiteRecord,
 } from '../services/website-records'
-import { DeleteRecordButton, ModifyRecordButton } from './RecordButtons'
+import { DeleteRecordButton, ModifyRecordButton, ExecuteRecordButton } from './RecordButtons'
 
 interface TableRowProps {
   record: WebsiteRecord
@@ -50,6 +50,9 @@ function TableRow({ record, counter }: TableRowProps) {
       <Table.Cell>
         <ModifyRecordButton recordId={record.id} />
       </Table.Cell>
+      <Table.Cell>
+        <ExecuteRecordButton recordId={record.id} />
+      </Table.Cell>
     </Table.Row>
   )
 }
@@ -74,6 +77,7 @@ function WebsiteRecordTable() {
       <Table.ColumnHeaderCell>Tags</Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell></Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell></Table.ColumnHeaderCell>
+      <Table.ColumnHeaderCell></Table.ColumnHeaderCell>
     </>
   )
 
@@ -95,7 +99,7 @@ function WebsiteRecordTable() {
   })
 
   return (
-    <Table.Root>
+    <Table.Root size="1">
       <Table.Header>
         <Table.Row>{header}</Table.Row>
       </Table.Header>
