@@ -15,6 +15,9 @@ export default function Layout() {
         <TabNav.Link asChild active={location.pathname == '/executions'}>
           <NavLink to="/executions">Executions</NavLink>
         </TabNav.Link>
+        <TabNav.Link asChild active={location.pathname == '/graph'}>
+          <NavLink to="/graph">Graph</NavLink>
+        </TabNav.Link>
       </TabNav.Root>
       <Outlet />
     </>

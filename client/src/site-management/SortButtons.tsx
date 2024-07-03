@@ -1,5 +1,8 @@
 import { useContext, useState } from 'react'
-import { PaginationContext, RecordsContext } from './SiteManagementContext'
+import {
+  PaginationContext,
+  RecordsContext,
+} from '../context/SiteManagementContext'
 import { Box, Button } from '@radix-ui/themes'
 
 function SortButtons() {

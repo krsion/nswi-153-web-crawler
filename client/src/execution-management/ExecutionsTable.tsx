@@ -1,7 +1,7 @@
 import { Table } from '@radix-ui/themes'
 import { Execution } from '../services/executions'
 import { useContext } from 'react'
-import { ExecutionsContext } from './ExecutionManagementContext'
+import { ExecutionsContext } from '../context/ExecutionManagementContext'
 import { FilterRecord } from './FilterButtons'
 
 interface TableRowProps {

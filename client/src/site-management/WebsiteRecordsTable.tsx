@@ -1,10 +1,10 @@
 import { useContext, useEffect } from 'react'
-import { Table } from '@radix-ui/themes'
+import { Checkbox, Table } from '@radix-ui/themes'
 import {
   PaginationContext,
   RECORDS_PER_PAGE,
   RecordsContext,
-} from './SiteManagementContext'
+} from '../context/SiteManagementContext'
 import {
   // ExecutionStatus,
   periodicityToString,
@@ -15,6 +15,7 @@ import {
   ModifyRecordButton,
   ExecuteRecordButton,
 } from './RecordButtons'
+import { SiteGraphContext } from '../context/SiteGraphContext'
 
 interface TableRowProps {
   record: WebsiteRecord
@@ -23,11 +24,28 @@ interface TableRowProps {
 
 function TableRow({ record, counter }: TableRowProps) {
   const { pageNumber } = useContext(PaginationContext)
+  const { activeIds, setActiveIds } = useContext(SiteGraphContext)
 
   return (
     <Table.Row
       hidden={Math.floor(counter / RECORDS_PER_PAGE) !== pageNumber - 1}
     >
+      <Table.Cell>
+        <Checkbox
+          checked={activeIds.has(record.id)}
+          onClick={() => {
+            if (!activeIds.has(record.id)) {
+              const cp = new Set(activeIds)
+              cp.add(record.id)
+              setActiveIds(cp)
+            } else {
+              const cp = new Set(activeIds)
+              cp.delete(record.id)
+              setActiveIds(cp)
+            }
+          }}
+        />
+      </Table.Cell>
       <Table.Cell>{record.url}</Table.Cell>
       <Table.Cell>{record.boundaryRegExp}</Table.Cell>
       <Table.Cell>
@@ -69,6 +87,7 @@ function WebsiteRecordTable() {
 
   const header = (
     <>
+      <Table.ColumnHeaderCell>See in graph</Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>URL</Table.ColumnHeaderCell>
       <Table.ColumnHeaderCell>
         Boundary Regular Expression

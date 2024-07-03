@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { getAllRecords, WebsiteRecord } from '../services/website-records'
-import { PaginationContext, RecordsContext } from './SiteManagementContext'
+import {
+  PaginationContext,
+  RecordsContext,
+} from '../context/SiteManagementContext'
 import WebsiteRecordTable from './WebsiteRecordsTable'
 import SortButtons from './SortButtons'
 import FilterBar from './FilterBar'
 import PageButtons from './PageButtons'
 import { AddRecordButton } from './RecordButtons'
-import SiteGraph from './SiteGraph'
 
 function SiteManagement() {
   const [data, setData] = useState<WebsiteRecord[]>()
@@ -62,7 +64,6 @@ function SiteManagement() {
             <PageButtons />
             <FilterBar />
             <AddRecordButton />
-            <SiteGraph />
           </PaginationContext.Provider>
         </RecordsContext.Provider>
       </>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Execution, getExecutions } from '../services/executions'
 import ExecutionTable from './ExecutionsTable'
-import { ExecutionsContext } from './ExecutionManagementContext'
+import { ExecutionsContext } from '../context/ExecutionManagementContext'
 import { ResetFilter } from './FilterButtons'
 import PageButtons from './PageButtons'
 
