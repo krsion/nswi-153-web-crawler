@@ -118,9 +118,12 @@ namespace WebCrawler
             while (match.Success)
             {
                 var urlString = match.Groups[1].Value;
-                var newUri = new Uri(originalUrl, urlString);
-                var procUri = new Uri(newUri.GetLeftPart(UriPartial.Path));
-                urls.Add(procUri);
+                if (Uri.IsWellFormedUriString(urlString, UriKind.Relative))
+                {
+                    var newUri = new Uri(originalUrl, urlString);
+                    var procUri = new Uri(newUri.GetLeftPart(UriPartial.Path));
+                    urls.Add(procUri);
+                }
                 match = match.NextMatch();
             }
             return urls;
