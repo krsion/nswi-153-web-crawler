@@ -56,7 +56,7 @@ namespace WebCrawler
             for (_terminate = false; !_terminate; await Task.Delay(3_000))
             {
                 using var context = CreateContext();
-                using var tx = await context.Database.BeginTransactionAsync();
+                //using var tx = await context.Database.BeginTransactionAsync();
 
                 // Commented out: optional debugging query
                 // var toCrawl0 = context.WebsiteRecords
@@ -89,7 +89,7 @@ namespace WebCrawler
                 }
 
                 await context.SaveChangesAsync();
-                await tx.CommitAsync();
+                //await tx.CommitAsync();
 
                 for (int i = 0; i < toCrawl.Count; i++)
                 {
@@ -160,6 +160,7 @@ namespace WebCrawler
                     Destination = l,
                 });
             }
+            await context.SaveChangesAsync();
             return crawled;
         }
 

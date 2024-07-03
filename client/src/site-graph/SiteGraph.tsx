@@ -39,6 +39,7 @@ function SiteGraph() {
   const [websiteData, setWebsiteData] = useState<WebsiteRecord[]>()
   const [selection, setSelection] = useState<SiteNodeDatum>()
   const [liveMode, setLiveMode] = useState(false)
+  const [updateTime, setUpdateTime] = useState(Date.now())
   const [domainView, setDomainView] = useState(false)
 
   /* TODO: implement live mode
@@ -56,7 +57,16 @@ function SiteGraph() {
     getAllRecords().then((rs) => setWebsiteData(rs))
     getNodes(activeIds).then((ns) => setGraphData(ns))
     console.log('update')
-  }, [activeIds]) // updateTime
+  }, [activeIds, updateTime]) // updateTime, activeIds
+
+  useEffect(() => {
+    if (liveMode) {
+      const interval = setInterval(() => {
+        setUpdateTime(Date.now())
+      }, 3000)
+      return () => clearInterval(interval)
+    }
+  }, [liveMode])
 
   function selectNode(node: SiteNodeDatum) {
     setSelection(node)
