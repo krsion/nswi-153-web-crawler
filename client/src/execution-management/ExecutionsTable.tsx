@@ -14,7 +14,7 @@ function TableRow({ execution }: TableRowProps) {
       <Table.Cell>{execution.websiteRecordLabel}</Table.Cell>
       <Table.Cell>{execution.status}</Table.Cell>
       <Table.Cell>{new Date(execution.startTime).toLocaleString()}</Table.Cell>
-      <Table.Cell>{new Date(execution.endTime).toLocaleString()}</Table.Cell>
+      <Table.Cell>{execution.endTime && new Date(execution.endTime).toLocaleString()}</Table.Cell>
       <Table.Cell>{execution.sitesCrawled}</Table.Cell>
       <Table.Cell>
         <FilterRecord id={execution.websiteId} />

@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 namespace WebCrawler
 {
     public sealed class Execution
-
     {
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public enum ExecutionStatus
@@ -11,7 +10,6 @@ namespace WebCrawler
             InProgress,
             Success,
             ServerError,
-            // ... add more as needed
         }
 
         public int Id { get; set; }
@@ -33,6 +31,6 @@ namespace WebCrawler
         public Execution.ExecutionStatus Status { get; set; }
         public int SitesCrawled { get; set; }
         public DateTime StartTime { get; set; }
-        public DateTime EndTime { get; set; }
+        public DateTime? EndTime { get; set; }
     }
 }

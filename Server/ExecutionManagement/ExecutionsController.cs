@@ -32,7 +32,7 @@ namespace WebCrawler
                     Status = e.Status,
                     SitesCrawled = e.SitesCrawled,
                     StartTime = e.StartTime,
-                    EndTime = e.EndTime
+                    EndTime = (e.EndTime == default) ? null : e.EndTime,
                 })
                 .ToListAsync();
 
