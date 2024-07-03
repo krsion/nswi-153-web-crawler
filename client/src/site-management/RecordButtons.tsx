@@ -234,7 +234,7 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
       label,
       active,
       tags,
-      record.executions
+      record
     )
     if (success !== null) {
       setOpen(false)

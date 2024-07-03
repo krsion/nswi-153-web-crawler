@@ -22,8 +22,8 @@ export interface WebsiteRecord {
   isActive: boolean
   tags?: Tag[]
   executions?: Execution[]
-  lastExecutionStartDate: string | null | undefined
-  lastExecutionStatus: string | null | undefined
+  lastExecutionStartDate?: string
+  lastExecutionStatus?: string
 }
 
 export function periodicityToString(day: number, hour: number, minute: number) {
@@ -89,7 +89,7 @@ export async function updateRecord(
   label: string,
   active: boolean,
   tags: string[] | undefined,
-  executions: Execution[] | undefined
+  oldRecord: WebsiteRecord
 ): Promise<null | WebsiteRecord> {
   const days = Math.floor(periodicity / (24 * 60))
   periodicity %= 24 * 60
@@ -106,8 +106,6 @@ export async function updateRecord(
     periodicityHour: hours,
     periodicityDay: days,
     tags: [...new Set(tags)],
-    lastExecutionStartDate: undefined,
-    lastExecutionStatus: undefined,
   }
 
   const response = await fetch(`./api/WebsiteRecords/${id}`, {
@@ -117,7 +115,13 @@ export async function updateRecord(
     },
     body: JSON.stringify(record),
   })
-  if (response.ok) return { ...record, executions }
+  if (response.ok)
+    return {
+      ...record,
+      executions: oldRecord.executions,
+      lastExecutionStartDate: oldRecord.lastExecutionStartDate,
+      lastExecutionStatus: oldRecord.lastExecutionStatus,
+    }
   return null
 }
 
