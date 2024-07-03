@@ -1,6 +1,6 @@
 import { Grid, TextField } from '@radix-ui/themes'
 import { FormEvent, FormEventHandler, useContext } from 'react'
-import { RecordsContext } from './SiteManagementContext'
+import { RecordsContext } from '../context/SiteManagementContext'
 import { WebsiteRecord } from '../services/website-records'
 
 interface FilterLabelProps {

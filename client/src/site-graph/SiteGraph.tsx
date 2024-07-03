@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState, useMemo } from 'react'
 import { Flex, Switch } from '@radix-ui/themes'
 import { WebsiteRecord, getAllRecords } from '../services/website-records'
 import {
@@ -9,6 +9,7 @@ import {
 } from '../services/site-graph'
 import SiteGraphContent from './SiteGraphContent'
 import SiteGraphSelection from './SiteGraphSelection'
+import { SiteGraphContext } from '../context/SiteGraphContext'
 
 async function getNodes(recordIds: number[]): Promise<Node[]> {
   const strRecordIds = JSON.stringify(recordIds.map((r) => r.toString()))
@@ -29,7 +30,10 @@ async function getNodes(recordIds: number[]): Promise<Node[]> {
 function SiteGraph() {
   // TODO: get active IDs from the WebsiteRecordsTable selection (context or props or...)
   // this will require adding some buttons to the website record table rows
-  const activeIds: number[] = [1]
+  const selectionContext = useContext(SiteGraphContext).activeIds
+  const activeIds = useMemo(() => {
+    return [...selectionContext]
+  }, [selectionContext])
 
   const [graphData, setGraphData] = useState<Node[]>()
   const [websiteData, setWebsiteData] = useState<WebsiteRecord[]>()
@@ -52,8 +56,7 @@ function SiteGraph() {
     getAllRecords().then((rs) => setWebsiteData(rs))
     getNodes(activeIds).then((ns) => setGraphData(ns))
     console.log('update')
-    // eslint-disable-next-line
-  }, [])  // updateTime, activeIds
+  }, [activeIds]) // updateTime, activeIds
 
   function selectNode(node: SiteNodeDatum) {
     setSelection(node)

@@ -1,6 +1,6 @@
 import { Box, Button, Text } from '@radix-ui/themes'
 import { useContext } from 'react'
-import { PaginationContext } from './SiteManagementContext'
+import { PaginationContext } from '../context/SiteManagementContext'
 
 function PageButtons() {
   const { pageNumber, maxPage, setPageNumber } = useContext(PaginationContext)
