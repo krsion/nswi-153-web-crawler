@@ -21,5 +21,6 @@ https://docs.google.com/document/d/1k47KR93LDk_qNPSLFog8dj86GjgunotAPETIONTF-34/
 3. [FE] Přidat live mode do visualizeru
 4. [FE] Přidat domain mode do visualizeru
 5. [FE] Zrychlit visualizer (aby co nejméně re-renderoval)
+6. Visualizer - the user can create and execute a new website record. The newly created website record is automatically added to the active selection and mode is changed to live.
 
 ## In Progress
