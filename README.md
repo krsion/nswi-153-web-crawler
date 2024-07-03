@@ -23,4 +23,3 @@ https://docs.google.com/document/d/1k47KR93LDk_qNPSLFog8dj86GjgunotAPETIONTF-34/
 5. [FE] Zrychlit visualizer (aby co nejméně re-renderoval)
 
 ## In Progress
-1. Přidat Prettier a Linter (Ondra)

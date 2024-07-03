@@ -93,10 +93,10 @@ function RecordDialog({
             defaultValue={
               record
                 ? periodicityToString(
-                  record.periodicityDay,
-                  record.periodicityHour,
-                  record.periodicityMinute
-                )
+                    record.periodicityDay,
+                    record.periodicityHour,
+                    record.periodicityMinute
+                  )
                 : undefined
             }
             onInput={changePeriodicity}
@@ -276,20 +276,20 @@ interface SimpleTextFieldProps {
   placeholder: string
   defaultValue?: string | number
   type?:
-  | 'number'
-  | 'url'
-  | 'search'
-  | 'time'
-  | 'text'
-  | 'hidden'
-  | 'tel'
-  | 'email'
-  | 'date'
-  | 'datetime-local'
-  | 'month'
-  | 'password'
-  | 'week'
-  | undefined
+    | 'number'
+    | 'url'
+    | 'search'
+    | 'time'
+    | 'text'
+    | 'hidden'
+    | 'tel'
+    | 'email'
+    | 'date'
+    | 'datetime-local'
+    | 'month'
+    | 'password'
+    | 'week'
+    | undefined
   onInput: (event: FormEvent<HTMLInputElement>) => void
 }
 

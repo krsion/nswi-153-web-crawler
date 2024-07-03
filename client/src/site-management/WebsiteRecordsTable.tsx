@@ -10,7 +10,11 @@ import {
   periodicityToString,
   WebsiteRecord,
 } from '../services/website-records'
-import { DeleteRecordButton, ModifyRecordButton, ExecuteRecordButton } from './RecordButtons'
+import {
+  DeleteRecordButton,
+  ModifyRecordButton,
+  ExecuteRecordButton,
+} from './RecordButtons'
 
 interface TableRowProps {
   record: WebsiteRecord

@@ -15,7 +15,6 @@ async function getNodes(recordIds: number[]): Promise<Node[]> {
   const query = {
     query: `query { nodes (webPages: ${strRecordIds}) { title, url, crawlTime, linkUrls, ownerId } }`,
   }
-  // TODO: fix this fetch request to reply
   const response = await fetch('./api/graphql', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -51,9 +50,10 @@ function SiteGraph() {
   // load data (both at first and periodically, if updateTime changes)
   useEffect(() => {
     getAllRecords().then((rs) => setWebsiteData(rs))
-    getNodes([1 /*activeIds*/]).then((ns) => setGraphData(ns))
+    getNodes(activeIds).then((ns) => setGraphData(ns))
     console.log('update')
-  }, []) // updateTime, activeIds
+    // eslint-disable-next-line
+  }, [])  // updateTime, activeIds
 
   function selectNode(node: SiteNodeDatum) {
     setSelection(node)
