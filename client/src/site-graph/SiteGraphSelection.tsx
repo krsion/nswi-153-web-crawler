@@ -22,7 +22,7 @@ function SiteGraphSelection({
     // TODO: implement New Website Record button
     return (
       <>
-        <>{selection.url}</>
+        <a target='_blank' href={selection.url.startsWith("https://") ? selection.url : "https://" + selection.url}>{selection.url}</a>
         <AddRecordButton defaultUrl={selection.url} />
       </>
     )
@@ -40,7 +40,7 @@ function SiteGraphSelection({
 
   return (
     <div>
-      <h4>{selection.url}</h4>
+      <a target='_blank' href={selection.url}>{selection.url}</a>
       <p>
         <em>Last crawled at {selection.crawlTime!.toString()}</em>
       </p>
