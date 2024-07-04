@@ -34,6 +34,7 @@ function SiteGraphContent({ data, onSelectNode }) {
       .force('charge', d3.forceManyBody())
       .force('x', d3.forceX())
       .force('y', d3.forceY())
+      for (let i = 0; i < Math.sqrt(nodes.length); i++) simulation.tick();
 
     // Create the SVG container.
     const svg = d3
