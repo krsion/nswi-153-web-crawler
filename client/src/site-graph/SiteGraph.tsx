@@ -1,9 +1,8 @@
 import { useContext, useEffect, useState, useMemo } from 'react'
-import { Flex, Switch } from '@radix-ui/themes'
+import { Flex, Switch, Text, Button } from '@radix-ui/themes'
 import { WebsiteRecord, getAllRecords } from '../services/website-records'
 import {
   Node,
-  SiteNodeDatum,
   getD3Data,
   stripToDomain,
 } from '../services/site-graph'
@@ -37,20 +36,15 @@ function SiteGraph() {
 
   const [graphData, setGraphData] = useState<Node[]>()
   const [websiteData, setWebsiteData] = useState<WebsiteRecord[]>()
-  const [selection, setSelection] = useState<SiteNodeDatum>()
+  const [selection, setSelection] = useState<number>();
   const [liveMode, setLiveMode] = useState(false)
   const [updateTime, setUpdateTime] = useState(Date.now())
   const [domainView, setDomainView] = useState(false)
 
-  /* TODO: implement live mode
-  const [updateTime, setUpdateTime] = useState(Date.now())
-
-  // set interval for load data
-  useEffect(() => {
-    const interval = setInterval(() => setUpdateTime(Date.now()), 10000)
-    return () => clearInterval(interval)
-  }, [])
-  */
+  const rootUrls = useMemo(() => new Set<string>(
+    websiteData?.map((w) => (domainView ? stripToDomain(w.url) : w.url)) ?? []
+  ), [websiteData, domainView]);
+  const data = useMemo(() => getD3Data(graphData ?? [], rootUrls, domainView), [graphData, domainView])
 
   // load data (both at first and periodically, if updateTime changes)
   useEffect(() => {
@@ -68,50 +62,45 @@ function SiteGraph() {
     }
   }, [liveMode])
 
-  function selectNode(node: SiteNodeDatum) {
-    setSelection(node)
-  }
-
   if (!graphData || !websiteData) {
     return <>Loading data...</>
   }
 
-  const rootUrls = new Set<string>(
-    websiteData.map((w) => (domainView ? stripToDomain(w.url) : w.url))
-  )
 
   // TODO: in general, prettify this data (border lines, spacing, colors, ...)
   // TODO: figure out how to prevent rerendering of the graph when a node is
   // clicked or the data is only slightly changed
   return (
-    <Flex direction="row" gap="3">
-      <Flex direction="column" gap="1" justify="between">
-        <span>
-          <Switch onClick={() => setLiveMode(!liveMode)} /> Live Mode
-          <button
-            onClick={() => {
-              getAllRecords().then((rs) => setWebsiteData(rs))
-              getNodes(activeIds).then((ns) => setGraphData(ns))
-            }}
-          >
-            Refresh
-          </button>
-        </span>
-        <span>
-          <Switch onClick={() => setDomainView(!domainView)} /> Domain View
-        </span>
+    <Flex direction="column" gap="3">
+      <Flex direction="column" align="start" gap="2">
+        <span></span>
+        <Flex gap="2">
+          <Switch onClick={() => setLiveMode(!liveMode)} />
+          <Text as="label" size="2">Live Mode</Text>
+        </Flex>
 
-        <hr />
-
-        <SiteGraphSelection
-          selection={selection}
-          websiteRecords={websiteData}
-        />
+        <Flex gap="2">
+          <Switch onClick={() => setDomainView(!domainView)} />
+          <Text as="label" size="2">Domain View</Text>
+        </Flex>
+        <Button
+          onClick={() => {
+            getAllRecords().then((rs) => setWebsiteData(rs))
+            getNodes(activeIds).then((ns) => setGraphData(ns))
+          }}
+        >Refresh</Button>
       </Flex>
       <SiteGraphContent
-        data={getD3Data(graphData, rootUrls, domainView)}
-        onSelectNode={selectNode}
+        data={data}
+        onSelectNode={(node: any) => {
+          setSelection(node.index);
+        }}
       />
+      <SiteGraphSelection
+        selection={data?.nodes[selection ?? 0]}
+        websiteRecords={websiteData ?? []}
+      />
+
     </Flex>
   )
 }

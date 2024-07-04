@@ -123,7 +123,7 @@ function SiteGraphContent({ data, onSelectNode }) {
     // really matter since the target alpha is zero and the simulation will
     // stop naturally, but it’s a good practice.)
     // invalidation.then(() => simulation.stop())
-  }, [data, onSelectNode])
+  }, [data])
 
   return <svg ref={svgRef}></svg>
 }
