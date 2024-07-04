@@ -1,5 +1,9 @@
 import { SiteNodeDatum } from '../services/site-graph'
 import { WebsiteRecord } from '../services/website-records'
+import {
+  AddRecordButton,
+  ExecuteRecordButton,
+} from '../site-management/RecordButtons'
 
 function SiteGraphSelection({
   selection,
@@ -19,7 +23,7 @@ function SiteGraphSelection({
     return (
       <>
         <>{selection.url}</>
-        <button>New Website Record</button>
+        <AddRecordButton defaultUrl={selection.url} />
       </>
     )
   }
@@ -30,7 +34,7 @@ function SiteGraphSelection({
     .filter((r) => selection.recordIds.has(r.id))
     .map((r) => (
       <li key={r.id}>
-        Record {r.id} <button>New Execution</button>
+        Record {r.id} <ExecuteRecordButton recordId={r.id} />
       </li>
     ))
 

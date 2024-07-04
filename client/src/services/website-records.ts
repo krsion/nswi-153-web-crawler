@@ -27,6 +27,7 @@ export interface WebsiteRecord {
 }
 
 export function periodicityToString(day: number, hour: number, minute: number) {
+  if (day < 0 || hour < 0 || minute < 0) return undefined
   function addLeadingZero(x: number) {
     if (x < 10) return '0' + x.toString()
     else return x.toString()

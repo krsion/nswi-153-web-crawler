@@ -77,14 +77,22 @@ function RecordDialog({
           <SimpleTextField
             name="Website URL"
             placeholder="Enter website URL"
-            defaultValue={record ? record.url : undefined}
+            defaultValue={
+              record ? (record.url !== '' ? record.url : undefined) : undefined
+            }
             type="url"
             onInput={changeUrl}
           />
           <SimpleTextField
             name="Regular Expression"
             placeholder="Enter boundary regular expression"
-            defaultValue={record ? record.boundaryRegExp : undefined}
+            defaultValue={
+              record
+                ? record.boundaryRegExp !== ''
+                  ? record.boundaryRegExp
+                  : undefined
+                : undefined
+            }
             onInput={changeRegExp}
           />
           <SimpleTextField
@@ -104,7 +112,13 @@ function RecordDialog({
           <SimpleTextField
             name="Label"
             placeholder="Enter a label for the record"
-            defaultValue={record ? record.label : undefined}
+            defaultValue={
+              record
+                ? record.label !== ''
+                  ? record.label
+                  : undefined
+                : undefined
+            }
             onInput={changeLabel}
           />
           <ActiveRadioButtons
@@ -145,7 +159,7 @@ interface ModifyRecordButtonProps {
 function validData(
   url: string,
   regExp: string,
-  periodicity: string,
+  periodicity: string | undefined,
   label: string
 ): Error {
   if (!url || !regExp || !periodicity || !label)
@@ -230,7 +244,7 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
       recordId,
       url,
       regExp,
-      periodicityToNumber(periodicity),
+      periodicityToNumber(periodicity!),
       label,
       active,
       tags,
@@ -354,14 +368,18 @@ function ActiveRadioButtons({
   )
 }
 
-export function AddRecordButton() {
+interface AddRecordButtonProps {
+  defaultUrl?: string
+}
+
+export function AddRecordButton({ defaultUrl }: AddRecordButtonProps) {
   const { records, setRecords } = useContext(RecordsContext)
   const [err, setErr] = useState<Error>([false, ''])
   const [open, setOpen] = useState(false)
-  const [url, setUrl] = useState<string>('')
-  const [regExp, setRegExp] = useState<string>('')
-  const [periodicity, setPeriodicity] = useState<string>('')
-  const [label, setLabel] = useState<string>('')
+  const [url, setUrl] = useState(defaultUrl ? defaultUrl : '')
+  const [regExp, setRegExp] = useState('')
+  const [periodicity, setPeriodicity] = useState('')
+  const [label, setLabel] = useState('')
   const [active, setActive] = useState(true)
   const [tags, setTags] = useState<string[]>([])
 
@@ -421,7 +439,17 @@ export function AddRecordButton() {
       changePeriodicity={changePeriodicity}
       changeRegExp={changeRegExp}
       changeTags={changeTags}
-      record={null}
+      record={{
+        url,
+        label,
+        tags,
+        boundaryRegExp: regExp,
+        id: 0,
+        isActive: active,
+        periodicityDay: -1,
+        periodicityHour: -1,
+        periodicityMinute: -1,
+      }}
       dialogName="Add Record"
       buttonName="New record"
       sendData={sendData}
@@ -431,6 +459,7 @@ export function AddRecordButton() {
 
 export function ExecuteRecordButton({ recordId }: { recordId: number }) {
   async function executeOnClick() {
+    console.log(recordId)
     const success = await executeRecord(recordId)
     if (!success) {
       console.log('Failed to execute record')
