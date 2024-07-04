@@ -16,8 +16,5 @@
 # TODO
 
 ## Open
-3. [FE] Přidat domain mode do visualizeru
-4. [FE] Zrychlit visualizer (aby co nejméně re-renderoval)
-5. Visualizer - the user can create and execute a new website record. The newly created website record is automatically added to the active selection and mode is changed to live.
 6. [BE] Pridať filtrovanie a zoradenie
 7. [FE] Pridať filtrovanie a zoradenie v závislosti od BE (bod vyššie)
