@@ -124,6 +124,10 @@ namespace WebCrawler
                     var procUri = new Uri(newUri.GetLeftPart(UriPartial.Path));
                     urls.Add(procUri);
                 }
+                else if (Uri.IsWellFormedUriString(urlString, UriKind.Absolute))
+                {
+                    urls.Add(new Uri(urlString));
+                }
                 match = match.NextMatch();
             }
             return urls;
