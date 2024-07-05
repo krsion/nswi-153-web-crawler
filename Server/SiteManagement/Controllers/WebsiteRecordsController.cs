@@ -24,10 +24,45 @@ namespace WebCrawler
 
         // GET: api/WebsiteRecords
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<WebsiteRecord>>> GetWebsiteRecords(int pageNumber = 1, int pageSize = 20)
+        public async Task<ActionResult<IEnumerable<WebsiteRecord>>> GetWebsiteRecords(
+            int pageNumber = 1,
+            int pageSize = 20,
+            bool sortingAscending = true,
+            SortByFieldDto sortingByField = SortByFieldDto.Id,
+            string filterValue = "",
+            FilterByFieldDto filterByField = FilterByFieldDto.Url
+        )
         {
-            return await _context.WebsiteRecords
-                .Include(r => r.Tags)
+            IQueryable<WebsiteRecord> query = _context.WebsiteRecords.Include(r => r.Tags);
+            if (!string.IsNullOrEmpty(filterValue))
+            {
+                query = filterByField switch
+                {
+                    FilterByFieldDto.Url => query.Where(
+                        r => r.Url != null &&
+                        Uri.IsWellFormedUriString(filterValue, UriKind.RelativeOrAbsolute) &&
+                        r.Url.Equals(new Uri(filterValue))),
+                    FilterByFieldDto.Label => query.Where(r => r.Label != null && r.Label.Contains(filterValue)),
+                    FilterByFieldDto.Tag => query.Where(r => r.Tags.Any(t => t.Name == filterValue)),
+                    _ => query
+                };
+            }
+
+            query = sortingByField switch
+            {
+                SortByFieldDto.Id => sortingAscending
+                    ? query
+                    : query.OrderDescending(),
+                SortByFieldDto.Url => sortingAscending
+                    ? query.OrderBy(r => r.Url)
+                    : query.OrderByDescending(r => r.Url),
+                SortByFieldDto.LastExecutionStartDate => sortingAscending
+                    ? query.OrderBy(r => r.LastExecutionStartDate)
+                    : query.OrderByDescending(r => r.LastExecutionStartDate),
+                _ => query
+            };
+
+            return await query
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
