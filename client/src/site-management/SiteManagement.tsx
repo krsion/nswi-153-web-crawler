@@ -49,37 +49,35 @@ function SiteManagement() {
 
   return (
     data && (
-      <>
-        <RecordsContext.Provider
+      <RecordsContext.Provider
+        value={{
+          records: data,
+          setRecords: setData,
+          filter: filter,
+          setFilter: setFilter,
+          filterType: filterBy,
+          setFilterType: setFilterBy,
+          sortAsc,
+          setSortAsc,
+          sortBy,
+          setSortBy,
+        }}
+      >
+        <PaginationContext.Provider
           value={{
-            records: data,
-            setRecords: setData,
-            filter: filter,
-            setFilter: setFilter,
-            filterType: filterBy,
-            setFilterType: setFilterBy,
-            sortAsc,
-            setSortAsc,
-            sortBy,
-            setSortBy,
+            pageNumber: page,
+            isNextPage: isNextPage,
+            setPageNumber: setPage,
+            setNextPage: setNextPage,
           }}
         >
-          <PaginationContext.Provider
-            value={{
-              pageNumber: page,
-              isNextPage: isNextPage,
-              setPageNumber: setPage,
-              setNextPage: setNextPage,
-            }}
-          >
-            <WebsiteRecordTable />
-            <SortButtons />
-            <PageButtons />
-            <FilterBar />
-            <AddRecordButton />
-          </PaginationContext.Provider>
-        </RecordsContext.Provider>
-      </>
+          <WebsiteRecordTable />
+          <SortButtons />
+          <PageButtons />
+          <FilterBar />
+          <AddRecordButton />
+        </PaginationContext.Provider>
+      </RecordsContext.Provider>
     )
   )
 }

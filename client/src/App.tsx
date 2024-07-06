@@ -13,40 +13,21 @@ import { useState } from 'react'
 function App() {
   const [activeIds, setActiveIds] = useState(new Set<number>())
   return (
-    <SiteGraphContext.Provider
-      value={{ activeIds: activeIds, setActiveIds: setActiveIds }}
-    >
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route
-            path="sites"
-            element={
-              <Flex direction="column" gap="3">
-                <SiteManagement />
-              </Flex>
-            }
-          />
-          <Route
-            path="executions"
-            element={
-              <Flex direction="column" gap="3">
-                <ExecutionManagement />
-              </Flex>
-            }
-          />
-          <Route
-            path="graph"
-            element={
-              <Flex direction="column" gap="3">
-                <SiteGraph />
-              </Flex>
-            }
-          />
-          <Route path="*" element={<NoPage />} />
-        </Route>
-      </Routes>
-    </SiteGraphContext.Provider>
+    <Flex direction="column" gap="3">
+      <SiteGraphContext.Provider
+        value={{ activeIds: activeIds, setActiveIds: setActiveIds }}
+      >
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="sites" element={<SiteManagement />} />
+            <Route path="executions" element={<ExecutionManagement />} />
+            <Route path="graph" element={<SiteGraph />} />
+            <Route path="*" element={<NoPage />} />
+          </Route>
+        </Routes>
+      </SiteGraphContext.Provider>
+    </Flex>
   )
 }
 

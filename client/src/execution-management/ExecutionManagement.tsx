@@ -24,22 +24,20 @@ function ExecutionManagement() {
 
   return (
     data && (
-      <>
-        <ExecutionsContext.Provider
-          value={{
-            executions: data,
-            page: page,
-            setPage: setPage,
-            isNextPage: isNextPage,
-            filterId: filterId,
-            setFilterId: setFilterId,
-          }}
-        >
-          <ExecutionTable />
-          <PageButtons />
-          <ResetFilter />
-        </ExecutionsContext.Provider>
-      </>
+      <ExecutionsContext.Provider
+        value={{
+          executions: data,
+          page: page,
+          setPage: setPage,
+          isNextPage: isNextPage,
+          filterId: filterId,
+          setFilterId: setFilterId,
+        }}
+      >
+        <ExecutionTable />
+        <PageButtons />
+        <ResetFilter />
+      </ExecutionsContext.Provider>
     )
   )
 }
