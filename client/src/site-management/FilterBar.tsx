@@ -1,5 +1,5 @@
-import { Button, Grid, TextField } from '@radix-ui/themes'
-import { FormEvent, FormEventHandler, useContext } from 'react'
+import { Button, Grid, TextField, Text, Popover, Box } from '@radix-ui/themes'
+import { FormEvent, FormEventHandler, useContext, useState } from 'react'
 import { RecordsContext } from '../context/SiteManagementContext'
 import { FilterType } from '../services/website-records'
 
@@ -22,9 +22,10 @@ function FilterLabel({ changeFilter, placeholder, id }: FilterLabelProps) {
 interface FilterButtonProps {
   type: FilterType
   children: React.ReactNode
+  setErr: (v: [boolean, string]) => void
 }
 
-function FilterButton({ type, children }: FilterButtonProps) {
+function FilterButton({ type, children, setErr }: FilterButtonProps) {
   const { setFilterType, filter, filterType } = useContext(RecordsContext)
 
   function onClick() {
@@ -32,38 +33,57 @@ function FilterButton({ type, children }: FilterButtonProps) {
       try {
         new URL(filter)
       } catch (TypeError) {
-        console.log('TO DO UI: accepts only valid urls')
+        setErr([true, 'Enter valid URL'])
         return
       }
     }
-    if (filterType == type) return
+    if (filterType == type || !filter) return
     setFilterType(type)
+    setErr([false, ''])
   }
   return <Button onClick={onClick}>{children}</Button>
 }
 
 function FilterBar() {
   const { setFilter, setFilterType } = useContext(RecordsContext)
+  const [err, setErr] = useState<[boolean, string]>([false, ''])
 
   function changeFilter(event: FormEvent<HTMLInputElement>) {
     if ((event.target as HTMLInputElement).value === '') {
       setFilter(undefined)
       setFilterType(undefined)
+      setErr([false, ''])
     } else {
       setFilter((event.target as HTMLInputElement).value)
     }
   }
 
   return (
-    <Grid columns={'4'} rows={'1'} width={'auto'}>
+    <Grid columns={'4'} rows={'2'} width={'auto'}>
       <FilterLabel
+        id={'filter'}
         changeFilter={changeFilter}
         placeholder={'Filter value'}
-        id={'filterUrl'}
       />
-      <FilterButton type={FilterType.Label}>By label</FilterButton>
-      <FilterButton type={FilterType.Url}>By URL</FilterButton>
-      <FilterButton type={FilterType.Tag}>By tag</FilterButton>
+
+      <FilterButton type={FilterType.Label} setErr={setErr}>
+        By label
+      </FilterButton>
+      <FilterButton type={FilterType.Url} setErr={setErr}>
+        By URL
+      </FilterButton>
+      <FilterButton type={FilterType.Tag} setErr={setErr}>
+        By tag
+      </FilterButton>
+      {/*TO DO: style this better*/}
+      <Popover.Root open={err[0]}>
+        <Popover.Trigger>
+          <Box top="400px" position="absolute"></Box>
+        </Popover.Trigger>
+        <Popover.Content>
+          <Text>{err[1]}</Text>
+        </Popover.Content>
+      </Popover.Root>
     </Grid>
   )
 }
