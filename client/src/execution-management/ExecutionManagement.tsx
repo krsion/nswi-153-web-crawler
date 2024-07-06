@@ -10,7 +10,7 @@ function ExecutionManagement() {
   const [page, setPage] = useState(1)
   const [isNextPage, setNextPage] = useState(true)
   const [filterId, setFilterId] = useState<number>()
-  const pageSize = 15
+  const pageSize = 10
 
   useEffect(() => {
     async function getData() {

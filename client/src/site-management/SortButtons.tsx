@@ -82,11 +82,11 @@ function SortButtons() {
 
   return (
     <Box>
-      <Button onClick={sortByUrl}>
+      <Button onClick={sortByUrl} mx="1">
         {assignIcon(urlOrder)}
         Sort by URL
       </Button>
-      <Button onClick={sortByLastExec}>
+      <Button onClick={sortByLastExec} mx="1">
         {assignIcon(execOrder)}
         Sort by Last Execution
       </Button>

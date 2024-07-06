@@ -1,4 +1,5 @@
 import {
+  Box,
   Button,
   Dialog,
   Flex,
@@ -8,7 +9,10 @@ import {
   TextField,
 } from '@radix-ui/themes'
 import { FormEvent, useContext, useState } from 'react'
-import { RecordsContext } from '../context/SiteManagementContext'
+import {
+  PaginationContext,
+  RecordsContext,
+} from '../context/SiteManagementContext'
 import {
   addRecord,
   executeRecord,
@@ -16,6 +20,7 @@ import {
   periodicityToString,
   updateRecord,
   WebsiteRecord,
+  PAGE_SIZE,
 } from '../services/website-records'
 
 interface DeleteRecordButtonProps {
@@ -24,13 +29,22 @@ interface DeleteRecordButtonProps {
 
 export function DeleteRecordButton({ recordId }: DeleteRecordButtonProps) {
   const { records, setRecords } = useContext(RecordsContext)
+  const { pageNumber, setPageNumber } = useContext(PaginationContext)
 
   async function deleteOnClick() {
     const success = await deleteRecord(recordId)
-    if (success) setRecords(records.filter((r) => r.id !== recordId))
+    if (success) {
+      if (records.filter((r) => r.id !== recordId).length == 0)
+        setPageNumber(Math.max(pageNumber - 1, 1))
+      setRecords(records.filter((r) => r.id !== recordId))
+    }
   }
 
-  return <Button onClick={deleteOnClick}>Delete</Button>
+  return (
+    <Button color="red" onClick={deleteOnClick}>
+      Delete
+    </Button>
+  )
 }
 
 type Error = [boolean, string]
@@ -49,6 +63,7 @@ interface RecordDialogProps {
   sendData: () => void
   buttonName: string
   dialogName: string
+  close: () => void
 }
 
 function RecordDialog({
@@ -65,15 +80,25 @@ function RecordDialog({
   sendData,
   buttonName,
   dialogName,
+  close,
 }: RecordDialogProps) {
+  function assignColor(name: string) {
+    switch (name) {
+      case 'Edit':
+        return 'orange'
+      case 'New record':
+        return 'green'
+    }
+  }
+
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger>
-        <Button>{buttonName}</Button>
+        <Button color={assignColor(buttonName)}>{buttonName}</Button>
       </Dialog.Trigger>
       <Dialog.Content maxWidth="450px">
         <Dialog.Title>{dialogName}</Dialog.Title>
-        <Flex direction="column" gap="3">
+        <Flex direction="column" gap="3" minHeight="500px">
           <SimpleTextField
             name="Website URL"
             placeholder="Enter website URL"
@@ -131,19 +156,15 @@ function RecordDialog({
             defaultValue={record ? record.tags?.join(', ') : undefined}
             onInput={changeTags}
           />
-          {err[0] && (
-            <>
-              <Heading>Error message</Heading>
-              <Text>{err[1]}</Text>
-            </>
-          )}
+          <Box>
+            <Heading hidden={!err[0]}>Error message</Heading>
+            <Text hidden={!err[0]}>{err[1]}</Text>
+          </Box>
         </Flex>
         <Flex gap="3" mt="4" justify="end">
-          <Dialog.Close>
-            <Button variant="soft" color="gray">
-              Cancel
-            </Button>
-          </Dialog.Close>
+          <Button variant="soft" color="gray" onClick={close}>
+            Cancel
+          </Button>
           {/* add code to disable this button if not all inputs are set */}
           <Button onClick={sendData}>Save</Button>
         </Flex>
@@ -281,6 +302,10 @@ export function ModifyRecordButton({ recordId }: ModifyRecordButtonProps) {
       dialogName="Edit Record"
       buttonName="Edit"
       sendData={sendData}
+      close={() => {
+        setErr([false, ''])
+        setOpen(false)
+      }}
     ></RecordDialog>
   )
 }
@@ -421,7 +446,9 @@ export function AddRecordButton({ defaultUrl }: AddRecordButtonProps) {
     )
     if (success) {
       setOpen(false)
-      setRecords([...records, success])
+      if (records.length < PAGE_SIZE) {
+        setRecords([...records, success])
+      } else setRecords([...records])
       setErr([false, ''])
       return
     }
@@ -453,6 +480,10 @@ export function AddRecordButton({ defaultUrl }: AddRecordButtonProps) {
       dialogName="Add Record"
       buttonName="New record"
       sendData={sendData}
+      close={() => {
+        setErr([false, ''])
+        setOpen(false)
+      }}
     ></RecordDialog>
   )
 }

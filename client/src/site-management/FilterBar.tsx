@@ -1,4 +1,4 @@
-import { Button, Grid, TextField, Text, Popover, Box } from '@radix-ui/themes'
+import { Button, TextField, Text, Popover, Box, Flex } from '@radix-ui/themes'
 import { FormEvent, FormEventHandler, useContext, useState } from 'react'
 import { RecordsContext } from '../context/SiteManagementContext'
 import { FilterType } from '../services/website-records'
@@ -34,6 +34,7 @@ function FilterButton({ type, children, setErr }: FilterButtonProps) {
         new URL(filter)
       } catch (TypeError) {
         setErr([true, 'Enter valid URL'])
+        setFilterType(undefined)
         return
       }
     }
@@ -41,7 +42,11 @@ function FilterButton({ type, children, setErr }: FilterButtonProps) {
     setFilterType(type)
     setErr([false, ''])
   }
-  return <Button onClick={onClick}>{children}</Button>
+  return (
+    <Button onClick={onClick} mx="15px">
+      {children}
+    </Button>
+  )
 }
 
 function FilterBar() {
@@ -59,32 +64,32 @@ function FilterBar() {
   }
 
   return (
-    <Grid columns={'4'} rows={'2'} width={'auto'}>
+    <Flex mx="auto" direction="column" width="300px">
       <FilterLabel
         id={'filter'}
         changeFilter={changeFilter}
         placeholder={'Filter value'}
       />
-
-      <FilterButton type={FilterType.Label} setErr={setErr}>
-        By label
-      </FilterButton>
-      <FilterButton type={FilterType.Url} setErr={setErr}>
-        By URL
-      </FilterButton>
-      <FilterButton type={FilterType.Tag} setErr={setErr}>
-        By tag
-      </FilterButton>
-      {/*TO DO: style this better*/}
+      <Box>
+        <FilterButton type={FilterType.Label} setErr={setErr}>
+          By label
+        </FilterButton>
+        <FilterButton type={FilterType.Url} setErr={setErr}>
+          By URL
+        </FilterButton>
+        <FilterButton type={FilterType.Tag} setErr={setErr}>
+          By tag
+        </FilterButton>
+      </Box>
       <Popover.Root open={err[0]}>
         <Popover.Trigger>
-          <Box top="400px" position="absolute"></Box>
+          <Box top="795px" left="580px" position="absolute"></Box>
         </Popover.Trigger>
-        <Popover.Content>
+        <Popover.Content size="1">
           <Text>{err[1]}</Text>
         </Popover.Content>
       </Popover.Root>
-    </Grid>
+    </Flex>
   )
 }
 

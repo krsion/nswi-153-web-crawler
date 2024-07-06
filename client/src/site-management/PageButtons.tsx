@@ -1,4 +1,4 @@
-import { Box, Button, Text } from '@radix-ui/themes'
+import { Button, Flex, Text } from '@radix-ui/themes'
 import { useContext } from 'react'
 import { PaginationContext } from '../context/SiteManagementContext'
 
@@ -23,15 +23,17 @@ function PageButtons() {
   }
 
   return (
-    <Box>
-      <Button onClick={previousPage} disabled={pageNumber < 2}>
+    <Flex mx="auto" align="center">
+      <Button onClick={previousPage} disabled={pageNumber < 2} mx="10px">
         Prev
       </Button>
-      <Text>{pageNumber}</Text>
-      <Button onClick={nextPage} disabled={!isNextPage}>
+      <Text align="center" mx="15px">
+        {pageNumber}
+      </Text>
+      <Button onClick={nextPage} disabled={!isNextPage} mx="10px">
         Next
       </Button>
-    </Box>
+    </Flex>
   )
 }
 

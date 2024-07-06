@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { ExecutionsContext } from '../context/ExecutionManagementContext'
-import { Button } from '@radix-ui/themes'
+import { Box, Button } from '@radix-ui/themes'
 
 interface FilterRecordProps {
   id: number
@@ -23,5 +23,9 @@ export function ResetFilter() {
     setFilterId()
   }
 
-  return <Button onClick={onClick}>Reset filter</Button>
+  return (
+    <Box mx="auto">
+      <Button onClick={onClick}>Reset filter</Button>
+    </Box>
+  )
 }

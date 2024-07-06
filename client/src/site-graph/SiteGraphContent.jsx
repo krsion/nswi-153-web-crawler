@@ -11,8 +11,8 @@ function SiteGraphContent({ data, onSelectNode }) {
   const svgRef = useRef()
 
   // Specify the dimensions of the chart.
-  const width = 928
-  const height = 680
+  const width = 1200
+  const height = 800
 
   useEffect(() => {
     // Specify the color scale.
@@ -142,7 +142,7 @@ function SiteGraphContent({ data, onSelectNode }) {
     // really matter since the target alpha is zero and the simulation will
     // stop naturally, but it’s a good practice.)
     // invalidation.then(() => simulation.stop())
-  }, [data, onSelectNode])
+  }, [data])
 
   return <svg ref={svgRef}></svg>
 }

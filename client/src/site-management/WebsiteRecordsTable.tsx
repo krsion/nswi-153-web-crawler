@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { Checkbox, Table } from '@radix-ui/themes'
+import { Box, Checkbox, ScrollArea, Table, Text } from '@radix-ui/themes'
 import { RecordsContext } from '../context/SiteManagementContext'
 import { periodicityToString, WebsiteRecord } from '../services/website-records'
 import {
@@ -18,7 +18,7 @@ function TableRow({ record }: TableRowProps) {
 
   return (
     <Table.Row>
-      <Table.Cell>
+      <Table.Cell justify="center">
         <Checkbox
           checked={activeIds.has(record.id)}
           onClick={() => {
@@ -34,8 +34,18 @@ function TableRow({ record }: TableRowProps) {
           }}
         />
       </Table.Cell>
-      <Table.Cell>{record.url}</Table.Cell>
-      <Table.Cell>{record.boundaryRegExp}</Table.Cell>
+      <Table.Cell maxWidth="250px">
+        <ScrollArea scrollbars="horizontal" type="auto">
+          <Text wrap="nowrap">{record.url}</Text>
+        </ScrollArea>
+      </Table.Cell>
+      <Table.Cell maxWidth="240px">
+        <ScrollArea scrollbars="horizontal" type="auto">
+          <Text as="p" wrap="nowrap">
+            {record.boundaryRegExp}
+          </Text>
+        </ScrollArea>
+      </Table.Cell>
       <Table.Cell>
         {periodicityToString(
           record.periodicityDay,
@@ -43,7 +53,13 @@ function TableRow({ record }: TableRowProps) {
           record.periodicityMinute
         )}
       </Table.Cell>
-      <Table.Cell>{record.label}</Table.Cell>
+      <Table.Cell maxWidth="240px">
+        <ScrollArea scrollbars="horizontal" type="auto">
+          <Text as="p" wrap="nowrap">
+            {record.label}
+          </Text>
+        </ScrollArea>
+      </Table.Cell>
       <Table.Cell>{record.isActive ? 'active' : 'inactive'}</Table.Cell>
       <Table.Cell>
         {record.lastExecutionStartDate
@@ -53,7 +69,13 @@ function TableRow({ record }: TableRowProps) {
       <Table.Cell>
         {record.lastExecutionStatus ? record.lastExecutionStatus : 'No data'}
       </Table.Cell>
-      <Table.Cell>{record.tags?.join(', ')}</Table.Cell>
+      <Table.Cell maxWidth="200px">
+        <ScrollArea scrollbars="horizontal" type="auto">
+          <Text as="p" wrap="nowrap">
+            {record.tags?.join(', ')}
+          </Text>
+        </ScrollArea>
+      </Table.Cell>
       <Table.Cell>
         <DeleteRecordButton recordId={record.id} />
       </Table.Cell>
@@ -95,12 +117,14 @@ function WebsiteRecordTable() {
   }
 
   return (
-    <Table.Root size="1">
-      <Table.Header>
-        <Table.Row>{header}</Table.Row>
-      </Table.Header>
-      <Table.Body>{body}</Table.Body>
-    </Table.Root>
+    <Box minHeight="620px">
+      <Table.Root size="1">
+        <Table.Header>
+          <Table.Row>{header}</Table.Row>
+        </Table.Header>
+        <Table.Body>{body}</Table.Body>
+      </Table.Root>
+    </Box>
   )
 }
 

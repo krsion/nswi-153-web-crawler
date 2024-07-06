@@ -1,10 +1,11 @@
 import { useContext, useEffect, useState, useMemo } from 'react'
-import { Flex, Switch, Text, Button } from '@radix-ui/themes'
+import { Flex, Switch, Text, Button, Box } from '@radix-ui/themes'
 import { WebsiteRecord, getAllRecords } from '../services/website-records'
 import { Node, getD3Data, stripToDomain } from '../services/site-graph'
 import SiteGraphContent from './SiteGraphContent'
 import SiteGraphSelection from './SiteGraphSelection'
 import { SiteGraphContext } from '../context/SiteGraphContext'
+import { schemeCategory10 } from 'd3'
 
 async function getNodes(recordIds: number[]): Promise<Node[]> {
   const strRecordIds = JSON.stringify(recordIds.map((r) => r.toString()))
@@ -20,6 +21,43 @@ async function getNodes(recordIds: number[]): Promise<Node[]> {
   const result = await response.json()
   console.log(result.data.nodes)
   return result.data.nodes
+}
+
+function ColorLegend() {
+  return (
+    <Flex direction="column" gap="2" align="start">
+      <Flex justify="center" direction="row">
+        <Box
+          my="auto"
+          as="span"
+          width="15px"
+          height="15px"
+          style={{ background: schemeCategory10[0] }}
+        />
+        <Text ml="5px"> - root node</Text>
+      </Flex>
+      <Flex justify="center" direction="row">
+        <Box
+          my="auto"
+          as="span"
+          width="15px"
+          height="15px"
+          style={{ background: schemeCategory10[1] }}
+        />
+        <Text ml="5px"> - crawled node</Text>
+      </Flex>
+      <Flex justify="center" direction="row">
+        <Box
+          my="auto"
+          as="span"
+          width="15px"
+          height="15px"
+          style={{ background: schemeCategory10[2] }}
+        />
+        <Text ml="5px"> - uncrawled node</Text>
+      </Flex>
+    </Flex>
+  )
 }
 
 function SiteGraph() {
@@ -67,49 +105,54 @@ function SiteGraph() {
   }, [liveMode])
 
   if (!graphData || !websiteData) {
-    return <>Loading data...</>
+    return <Text as="p">Loading data...</Text>
   }
 
   // TODO: in general, prettify this data (border lines, spacing, colors, ...)
   // TODO: figure out how to prevent rerendering of the graph when a node is
   // clicked or the data is only slightly changed
   return (
-    <Flex direction="column" gap="3">
-      <Flex direction="column" align="start" gap="2">
-        <span></span>
-        <Flex gap="2">
-          <Switch onClick={() => setLiveMode(!liveMode)} />
-          <Text as="label" size="2">
-            Live Mode
-          </Text>
-        </Flex>
+    <>
+      <Flex direction="row" gap="3" mx="15px">
+        <Flex direction="column" align="start" gap="2">
+          <Flex direction="column" gap="2" height="200px" mt="100px">
+            <Flex gap="2">
+              <Switch onClick={() => setLiveMode(!liveMode)} />
+              <Text as="span" size="2">
+                Live Mode
+              </Text>
+            </Flex>
 
-        <Flex gap="2">
-          <Switch onClick={() => setDomainView(!domainView)} />
-          <Text as="label" size="2">
-            Domain View
-          </Text>
+            <Flex gap="2">
+              <Switch onClick={() => setDomainView(!domainView)} />
+              <Text as="span" size="2">
+                Domain View
+              </Text>
+            </Flex>
+            <Button
+              mx="auto"
+              onClick={() => {
+                getAllRecords().then((rs) => setWebsiteData(rs))
+                getNodes(activeIds).then((ns) => setGraphData(ns))
+              }}
+            >
+              Refresh
+            </Button>
+            <ColorLegend />
+          </Flex>
+          <SiteGraphSelection
+            selection={data?.nodes[selection ?? 0]}
+            websiteRecords={websiteData ?? []}
+          />
         </Flex>
-        <Button
-          onClick={() => {
-            getAllRecords().then((rs) => setWebsiteData(rs))
-            getNodes(activeIds).then((ns) => setGraphData(ns))
+        <SiteGraphContent
+          data={data}
+          onSelectNode={(node: any) => {
+            setSelection(node.index)
           }}
-        >
-          Refresh
-        </Button>
+        />
       </Flex>
-      <SiteGraphContent
-        data={data}
-        onSelectNode={(node: any) => {
-          setSelection(node.index)
-        }}
-      />
-      <SiteGraphSelection
-        selection={data?.nodes[selection ?? 0]}
-        websiteRecords={websiteData ?? []}
-      />
-    </Flex>
+    </>
   )
 }
 
