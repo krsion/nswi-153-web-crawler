@@ -49,20 +49,22 @@ export function periodicityToString(day: number, hour: number, minute: number) {
   )
 }
 
-const PAGE_SIZE = 10
+export const PAGE_SIZE = 10
+const MAX_INT_32 = Math.pow(2, 31) - 1
 
 export async function getAllRecords(
   page: number = 1,
   sortAsc: boolean = true,
   sortBy: SortType = SortType.Id,
   filter?: string,
-  filterBy?: FilterType
+  filterBy?: FilterType,
+  pageSize: number = MAX_INT_32
 ): Promise<WebsiteRecord[]> {
   const params =
     filter && filterBy
       ? new URLSearchParams({
           pageNumber: page.toString(),
-          pageSize: PAGE_SIZE.toString(),
+          pageSize: pageSize.toString(),
           sortingAscending: sortAsc.toString(),
           sortingByField: sortBy,
           filterValue: filter,
@@ -70,7 +72,7 @@ export async function getAllRecords(
         })
       : new URLSearchParams({
           pageNumber: page.toString(),
-          pageSize: PAGE_SIZE.toString(),
+          pageSize: pageSize.toString(),
           sortingAscending: sortAsc.toString(),
           sortingByField: sortBy,
         })

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   FilterType,
   getAllRecords,
+  PAGE_SIZE,
   SortType,
   WebsiteRecord,
 } from '../services/website-records'
@@ -27,10 +28,20 @@ function SiteManagement() {
 
   useEffect(() => {
     async function getData() {
-      setData(await getAllRecords(page, sortAsc, sortBy, filter, filterBy))
+      setData(
+        await getAllRecords(page, sortAsc, sortBy, filter, filterBy, PAGE_SIZE)
+      )
       setNextPage(
-        (await getAllRecords(page + 1, sortAsc, sortBy, filter, filterBy))
-          .length > 0
+        (
+          await getAllRecords(
+            page + 1,
+            sortAsc,
+            sortBy,
+            filter,
+            filterBy,
+            PAGE_SIZE
+          )
+        ).length > 0
       )
     }
     getData()
