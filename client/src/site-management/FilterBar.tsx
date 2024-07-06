@@ -25,9 +25,18 @@ interface FilterButtonProps {
 }
 
 function FilterButton({ type, children }: FilterButtonProps) {
-  const { setFilterType } = useContext(RecordsContext)
+  const { setFilterType, filter, filterType } = useContext(RecordsContext)
 
   function onClick() {
+    if (type == FilterType.Url && filter) {
+      try {
+        new URL(filter)
+      } catch (TypeError) {
+        console.log('TO DO UI: accepts only valid urls')
+        return
+      }
+    }
+    if (filterType == type) return
     setFilterType(type)
   }
   return <Button onClick={onClick}>{children}</Button>
