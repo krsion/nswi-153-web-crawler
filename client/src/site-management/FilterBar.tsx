@@ -1,7 +1,7 @@
-import { Grid, TextField } from '@radix-ui/themes'
+import { Button, Grid, TextField } from '@radix-ui/themes'
 import { FormEvent, FormEventHandler, useContext } from 'react'
 import { RecordsContext } from '../context/SiteManagementContext'
-import { WebsiteRecord } from '../services/website-records'
+import { FilterType } from '../services/website-records'
 
 interface FilterLabelProps {
   changeFilter: FormEventHandler<HTMLInputElement>
@@ -19,57 +19,42 @@ function FilterLabel({ changeFilter, placeholder, id }: FilterLabelProps) {
   )
 }
 
+interface FilterButtonProps {
+  type: FilterType
+  children: React.ReactNode
+}
+
+function FilterButton({ type, children }: FilterButtonProps) {
+  const { setFilterType } = useContext(RecordsContext)
+
+  function onClick() {
+    setFilterType(type)
+  }
+  return <Button onClick={onClick}>{children}</Button>
+}
+
 function FilterBar() {
-  const { setUrlFilter, setLabelFilter, setTagFilter } =
-    useContext(RecordsContext)
+  const { setFilter, setFilterType } = useContext(RecordsContext)
 
-  function stringIncludes(str: string | undefined, input: HTMLInputElement) {
-    if (input.value === '') return true
-    if (str === undefined || str === null) return false
-    return str.includes(input.value)
-  }
-
-  function changeUrlFilter(event: FormEvent<HTMLInputElement>) {
-    setUrlFilter(() => (r: WebsiteRecord) => {
-      return stringIncludes(r.url, event.target as HTMLInputElement)
-    })
-  }
-
-  function changeLabelFilter(event: FormEvent<HTMLInputElement>) {
-    setLabelFilter(() => (r: WebsiteRecord) => {
-      return stringIncludes(r.label, event.target as HTMLInputElement)
-    })
-  }
-
-  function changeTagFilter(event: FormEvent<HTMLInputElement>) {
-    setTagFilter(() => (r: WebsiteRecord) => {
-      if ((event.target as HTMLInputElement).value === '') return true
-      if (r.tags === undefined || r.tags === null || r.tags.length === 0)
-        return false
-      let accumulator = false
-      for (const tag of r.tags)
-        accumulator ||= stringIncludes(tag, event.target as HTMLInputElement)
-      return accumulator
-    })
+  function changeFilter(event: FormEvent<HTMLInputElement>) {
+    if ((event.target as HTMLInputElement).value === '') {
+      setFilter(undefined)
+      setFilterType(undefined)
+    } else {
+      setFilter((event.target as HTMLInputElement).value)
+    }
   }
 
   return (
-    <Grid columns={'3'} rows={'1'} width={'auto'}>
+    <Grid columns={'4'} rows={'1'} width={'auto'}>
       <FilterLabel
-        changeFilter={changeUrlFilter}
-        placeholder={'Filter URL'}
+        changeFilter={changeFilter}
+        placeholder={'Filter value'}
         id={'filterUrl'}
       />
-      <FilterLabel
-        changeFilter={changeLabelFilter}
-        placeholder={'Filter Label'}
-        id={'filterLabel'}
-      />
-      <FilterLabel
-        changeFilter={changeTagFilter}
-        placeholder={'Filter Tag'}
-        id={'filterTag'}
-      />
+      <FilterButton type={FilterType.Label}>By label</FilterButton>
+      <FilterButton type={FilterType.Url}>By URL</FilterButton>
+      <FilterButton type={FilterType.Tag}>By tag</FilterButton>
     </Grid>
   )
 }

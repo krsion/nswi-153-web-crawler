@@ -3,7 +3,8 @@ import { useContext } from 'react'
 import { PaginationContext } from '../context/SiteManagementContext'
 
 function PageButtons() {
-  const { pageNumber, maxPage, setPageNumber } = useContext(PaginationContext)
+  const { pageNumber, isNextPage, setPageNumber } =
+    useContext(PaginationContext)
 
   function previousPage() {
     if (pageNumber <= 1) {
@@ -14,8 +15,8 @@ function PageButtons() {
   }
 
   function nextPage() {
-    if (pageNumber >= maxPage) {
-      setPageNumber(maxPage)
+    if (isNextPage) {
+      setPageNumber(pageNumber + 1)
       return
     }
     setPageNumber(pageNumber + 1)
@@ -27,10 +28,7 @@ function PageButtons() {
         Prev
       </Button>
       <Text>{pageNumber}</Text>
-      <Button
-        onClick={nextPage}
-        disabled={pageNumber === maxPage || maxPage === 1}
-      >
+      <Button onClick={nextPage} disabled={!isNextPage}>
         Next
       </Button>
     </Box>

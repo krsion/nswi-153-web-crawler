@@ -26,6 +26,18 @@ export interface WebsiteRecord {
   lastExecutionStatus?: string
 }
 
+export enum SortType {
+  Id = 'Id',
+  Url = 'Url',
+  Execution = 'LastExecutionStartDate',
+}
+
+export enum FilterType {
+  Url = 'Url',
+  Label = 'Label',
+  Tag = 'Tag',
+}
+
 export function periodicityToString(day: number, hour: number, minute: number) {
   if (day < 0 || hour < 0 || minute < 0) return undefined
   function addLeadingZero(x: number) {
@@ -37,8 +49,32 @@ export function periodicityToString(day: number, hour: number, minute: number) {
   )
 }
 
-export async function getAllRecords(): Promise<WebsiteRecord[]> {
-  const response = await fetch('./api/WebsiteRecords')
+const PAGE_SIZE = 10
+
+export async function getAllRecords(
+  page: number = 1,
+  sortAsc: boolean = true,
+  sortBy: SortType = SortType.Id,
+  filter?: string,
+  filterBy?: FilterType
+): Promise<WebsiteRecord[]> {
+  const params =
+    filter && filterBy
+      ? new URLSearchParams({
+          pageNumber: page.toString(),
+          pageSize: PAGE_SIZE.toString(),
+          sortingAscending: sortAsc.toString(),
+          sortingByField: sortBy,
+          filterValue: filter,
+          filterByField: filterBy,
+        })
+      : new URLSearchParams({
+          pageNumber: page.toString(),
+          pageSize: PAGE_SIZE.toString(),
+          sortingAscending: sortAsc.toString(),
+          sortingByField: sortBy,
+        })
+  const response = await fetch('./api/WebsiteRecords?' + params)
   if (!response.ok) return []
   const data = await response.json()
   return data

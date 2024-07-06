@@ -1,10 +1,6 @@
-import { useContext, useEffect } from 'react'
+import { useContext } from 'react'
 import { Checkbox, Table } from '@radix-ui/themes'
-import {
-  PaginationContext,
-  RECORDS_PER_PAGE,
-  RecordsContext,
-} from '../context/SiteManagementContext'
+import { RecordsContext } from '../context/SiteManagementContext'
 import { periodicityToString, WebsiteRecord } from '../services/website-records'
 import {
   DeleteRecordButton,
@@ -15,17 +11,13 @@ import { SiteGraphContext } from '../context/SiteGraphContext'
 
 interface TableRowProps {
   record: WebsiteRecord
-  counter: number
 }
 
-function TableRow({ record, counter }: TableRowProps) {
-  const { pageNumber } = useContext(PaginationContext)
+function TableRow({ record }: TableRowProps) {
   const { activeIds, setActiveIds } = useContext(SiteGraphContext)
 
   return (
-    <Table.Row
-      hidden={Math.floor(counter / RECORDS_PER_PAGE) !== pageNumber - 1}
-    >
+    <Table.Row>
       <Table.Cell>
         <Checkbox
           checked={activeIds.has(record.id)}
@@ -76,10 +68,7 @@ function TableRow({ record, counter }: TableRowProps) {
 }
 
 function WebsiteRecordTable() {
-  const { records, urlFilter, labelFilter, tagFilter } =
-    useContext(RecordsContext)
-  const { pageNumber, setPageNumber, maxPage, setMaxPage } =
-    useContext(PaginationContext)
+  const { records } = useContext(RecordsContext)
 
   const header = (
     <>
@@ -100,22 +89,10 @@ function WebsiteRecordTable() {
     </>
   )
 
-  function filterRecord(r: WebsiteRecord) {
-    return urlFilter(r) && labelFilter(r) && tagFilter(r)
-  }
-
   const body = []
-  let counter = 0
   for (const record of records) {
-    if (!filterRecord(record)) continue
-    body.push(<TableRow record={record} counter={counter} key={record.id} />)
-    ++counter
+    body.push(<TableRow record={record} key={record.id} />)
   }
-
-  useEffect(() => {
-    setMaxPage(Math.max(Math.ceil(body.length / RECORDS_PER_PAGE), 1))
-    if (pageNumber > maxPage) setPageNumber(pageNumber - 1)
-  })
 
   return (
     <Table.Root size="1">

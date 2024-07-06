@@ -13,12 +13,8 @@ interface EC {
 export const ExecutionsContext = createContext<EC>({
   executions: [],
   page: 1,
-  setPage: () => {
-    return
-  },
+  setPage: () => {},
   isNextPage: true,
   filterId: undefined,
-  setFilterId: () => {
-    return
-  },
+  setFilterId: () => {},
 })
