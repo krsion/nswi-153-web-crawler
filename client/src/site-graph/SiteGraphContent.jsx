@@ -34,7 +34,7 @@ function SiteGraphContent({ data, onSelectNode }) {
       .force('charge', d3.forceManyBody())
       .force('x', d3.forceX())
       .force('y', d3.forceY())
-      for (let i = 0; i < Math.sqrt(nodes.length); i++) simulation.tick();
+    for (let i = 0; i < Math.sqrt(nodes.length); i++) simulation.tick()
 
     // Create the SVG container.
     const svg = d3
@@ -46,6 +46,23 @@ function SiteGraphContent({ data, onSelectNode }) {
 
     // Remove elements from previous renders
     svg.selectAll('g').remove()
+    svg.selectAll('defs').remove()
+    svg.append('defs')
+
+    svg
+      .select('defs')
+      .append('marker')
+      .attr('id', 'arrow')
+      .attr('viewBox', '0 0 10 10')
+      .attr('refX', 16)
+      .attr('refY', 5)
+      .attr('markerUnits', 'strokeWidth')
+      .attr('markerWidth', 4)
+      .attr('markerHeight', 10)
+      .attr('orient', 'auto')
+      .append('path')
+      .attr('fill', '#999')
+      .attr('d', 'M 0 0 L 10 5 L 0 10 z')
 
     // Add a line for each link, and a circle for each node.
     const link = svg
@@ -56,6 +73,7 @@ function SiteGraphContent({ data, onSelectNode }) {
       .data(links)
       .join('line')
       .attr('stroke-width', 2)
+      .attr('marker-end', `url(#arrow)`)
 
     const node = svg
       .append('g')
@@ -124,7 +142,7 @@ function SiteGraphContent({ data, onSelectNode }) {
     // really matter since the target alpha is zero and the simulation will
     // stop naturally, but it’s a good practice.)
     // invalidation.then(() => simulation.stop())
-  }, [data])
+  }, [data, onSelectNode])
 
   return <svg ref={svgRef}></svg>
 }
