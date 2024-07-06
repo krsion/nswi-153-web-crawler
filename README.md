@@ -16,5 +16,3 @@
 # TODO
 
 ## Open
-6. [BE] Pridať filtrovanie a zoradenie
-7. [FE] Pridať filtrovanie a zoradenie v závislosti od BE (bod vyššie)

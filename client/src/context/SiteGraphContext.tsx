@@ -7,7 +7,5 @@ interface SG {
 
 export const SiteGraphContext = createContext<SG>({
   activeIds: new Set(),
-  setActiveIds: () => {
-    return
-  },
+  setActiveIds: () => {},
 })

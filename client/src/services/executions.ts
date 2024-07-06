@@ -13,7 +13,7 @@ export interface Execution {
 const PAGE_SIZE = 10
 
 export async function getExecutions(
-  page: number,
+  page: number = 1,
   pageSize: number = PAGE_SIZE,
   recordId?: number
 ): Promise<Execution[]> {

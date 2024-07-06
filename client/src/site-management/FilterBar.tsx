@@ -1,7 +1,7 @@
-import { Grid, TextField } from '@radix-ui/themes'
-import { FormEvent, FormEventHandler, useContext } from 'react'
+import { Button, TextField, Text, Popover, Box, Flex } from '@radix-ui/themes'
+import { FormEvent, FormEventHandler, useContext, useState } from 'react'
 import { RecordsContext } from '../context/SiteManagementContext'
-import { WebsiteRecord } from '../services/website-records'
+import { FilterType } from '../services/website-records'
 
 interface FilterLabelProps {
   changeFilter: FormEventHandler<HTMLInputElement>
@@ -19,58 +19,77 @@ function FilterLabel({ changeFilter, placeholder, id }: FilterLabelProps) {
   )
 }
 
+interface FilterButtonProps {
+  type: FilterType
+  children: React.ReactNode
+  setErr: (v: [boolean, string]) => void
+}
+
+function FilterButton({ type, children, setErr }: FilterButtonProps) {
+  const { setFilterType, filter, filterType } = useContext(RecordsContext)
+
+  function onClick() {
+    if (type == FilterType.Url && filter) {
+      try {
+        new URL(filter)
+      } catch (TypeError) {
+        setErr([true, 'Enter valid URL'])
+        setFilterType(undefined)
+        return
+      }
+    }
+    if (filterType == type || !filter) return
+    setFilterType(type)
+    setErr([false, ''])
+  }
+  return (
+    <Button onClick={onClick} mx="15px">
+      {children}
+    </Button>
+  )
+}
+
 function FilterBar() {
-  const { setUrlFilter, setLabelFilter, setTagFilter } =
-    useContext(RecordsContext)
+  const { setFilter, setFilterType } = useContext(RecordsContext)
+  const [err, setErr] = useState<[boolean, string]>([false, ''])
 
-  function stringIncludes(str: string | undefined, input: HTMLInputElement) {
-    if (input.value === '') return true
-    if (str === undefined || str === null) return false
-    return str.includes(input.value)
-  }
-
-  function changeUrlFilter(event: FormEvent<HTMLInputElement>) {
-    setUrlFilter(() => (r: WebsiteRecord) => {
-      return stringIncludes(r.url, event.target as HTMLInputElement)
-    })
-  }
-
-  function changeLabelFilter(event: FormEvent<HTMLInputElement>) {
-    setLabelFilter(() => (r: WebsiteRecord) => {
-      return stringIncludes(r.label, event.target as HTMLInputElement)
-    })
-  }
-
-  function changeTagFilter(event: FormEvent<HTMLInputElement>) {
-    setTagFilter(() => (r: WebsiteRecord) => {
-      if ((event.target as HTMLInputElement).value === '') return true
-      if (r.tags === undefined || r.tags === null || r.tags.length === 0)
-        return false
-      let accumulator = false
-      for (const tag of r.tags)
-        accumulator ||= stringIncludes(tag, event.target as HTMLInputElement)
-      return accumulator
-    })
+  function changeFilter(event: FormEvent<HTMLInputElement>) {
+    if ((event.target as HTMLInputElement).value === '') {
+      setFilter(undefined)
+      setFilterType(undefined)
+      setErr([false, ''])
+    } else {
+      setFilter((event.target as HTMLInputElement).value)
+    }
   }
 
   return (
-    <Grid columns={'3'} rows={'1'} width={'auto'}>
+    <Flex mx="auto" direction="column" width="300px">
       <FilterLabel
-        changeFilter={changeUrlFilter}
-        placeholder={'Filter URL'}
-        id={'filterUrl'}
+        id={'filter'}
+        changeFilter={changeFilter}
+        placeholder={'Filter value'}
       />
-      <FilterLabel
-        changeFilter={changeLabelFilter}
-        placeholder={'Filter Label'}
-        id={'filterLabel'}
-      />
-      <FilterLabel
-        changeFilter={changeTagFilter}
-        placeholder={'Filter Tag'}
-        id={'filterTag'}
-      />
-    </Grid>
+      <Box>
+        <FilterButton type={FilterType.Label} setErr={setErr}>
+          By label
+        </FilterButton>
+        <FilterButton type={FilterType.Url} setErr={setErr}>
+          By URL
+        </FilterButton>
+        <FilterButton type={FilterType.Tag} setErr={setErr}>
+          By tag
+        </FilterButton>
+      </Box>
+      <Popover.Root open={err[0]}>
+        <Popover.Trigger>
+          <Box top="795px" left="580px" position="absolute"></Box>
+        </Popover.Trigger>
+        <Popover.Content size="1">
+          <Text>{err[1]}</Text>
+        </Popover.Content>
+      </Popover.Root>
+    </Flex>
   )
 }
 

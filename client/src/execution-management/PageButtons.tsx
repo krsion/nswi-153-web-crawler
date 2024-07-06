@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { ExecutionsContext } from '../context/ExecutionManagementContext'
-import { Box, Button, Text } from '@radix-ui/themes'
+import { Button, Flex, Text } from '@radix-ui/themes'
 
 function PageButtons() {
   const { page, setPage, isNextPage } = useContext(ExecutionsContext)
@@ -18,15 +18,17 @@ function PageButtons() {
   }
 
   return (
-    <Box>
-      <Button onClick={previousPage} disabled={page < 2}>
+    <Flex mx="auto" align="center">
+      <Button onClick={previousPage} disabled={page < 2} mx="10px">
         Prev
       </Button>
-      <Text>{page}</Text>
-      <Button onClick={nextPage} disabled={!isNextPage}>
+      <Text align="center" mx="15px">
+        {page}
+      </Text>
+      <Button onClick={nextPage} disabled={!isNextPage} mx="10px">
         Next
       </Button>
-    </Box>
+    </Flex>
   )
 }
 

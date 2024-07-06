@@ -1,4 +1,4 @@
-import { Table } from '@radix-ui/themes'
+import { Box, Table } from '@radix-ui/themes'
 import { Execution } from '../services/executions'
 import { useContext } from 'react'
 import { ExecutionsContext } from '../context/ExecutionManagementContext'
@@ -44,12 +44,14 @@ function ExecutionTable() {
   }
 
   return (
-    <Table.Root>
-      <Table.Header>
-        <Table.Row>{header}</Table.Row>
-      </Table.Header>
-      <Table.Body>{body}</Table.Body>
-    </Table.Root>
+    <Box minHeight="620px">
+      <Table.Root>
+        <Table.Header>
+          <Table.Row>{header}</Table.Row>
+        </Table.Header>
+        <Table.Body>{body}</Table.Body>
+      </Table.Root>
+    </Box>
   )
 }
 

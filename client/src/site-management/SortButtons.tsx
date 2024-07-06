@@ -4,43 +4,92 @@ import {
   RecordsContext,
 } from '../context/SiteManagementContext'
 import { Box, Button } from '@radix-ui/themes'
+import { SortType } from '../services/website-records'
+import {
+  CaretDownIcon,
+  CaretSortIcon,
+  CaretUpIcon,
+} from '@radix-ui/react-icons'
+
+enum Order {
+  asc = 0,
+  desc = 1,
+  no = 2,
+}
 
 function SortButtons() {
-  const { records: records, setRecords: setRecords } =
-    useContext(RecordsContext)
+  const { setSortAsc, setSortBy } = useContext(RecordsContext)
   const { setPageNumber } = useContext(PaginationContext)
-  const [urlOrder, setUrlOrder] = useState(1)
-  const [execOrder, setExecOrder] = useState(1)
+  const [urlOrder, setUrlOrder] = useState(Order.no)
+  const [execOrder, setExecOrder] = useState(Order.no)
 
   function sortByUrl() {
-    const copy = records.sort((a, b) => a.url.localeCompare(b.url) * urlOrder)
-    setRecords([...copy])
-    setUrlOrder(-1 * urlOrder)
+    setExecOrder(Order.no)
+    switch (urlOrder) {
+      case Order.asc:
+        setSortAsc(false)
+        setSortBy(SortType.Url)
+        setUrlOrder(Order.desc)
+        break
+      case Order.desc:
+        setSortAsc(true)
+        setSortBy(SortType.Id)
+        setUrlOrder(Order.no)
+        break
+      case Order.no:
+        setSortAsc(true)
+        setSortBy(SortType.Url)
+        setUrlOrder(Order.asc)
+        break
+    }
+    console.log(Order[urlOrder], Order[execOrder])
     setPageNumber(1)
   }
 
   function sortByLastExec() {
-    const copy = records.sort((a, b) => {
-      if (
-        !a.executions ||
-        !b.executions ||
-        a.executions.length === 0 ||
-        b.executions.length === 0
-      )
-        return 1
-      const aTime = new Date(a.executions[a.executions.length - 1].endTime)
-      const bTime = new Date(b.executions[b.executions.length - 1].endTime)
-      return (bTime.getTime() - aTime.getTime()) * execOrder
-    })
-    setRecords([...copy])
-    setExecOrder(-1 * execOrder)
+    setUrlOrder(Order.no)
+    switch (execOrder) {
+      case Order.asc:
+        setSortAsc(false)
+        setSortBy(SortType.Execution)
+        setExecOrder(Order.desc)
+        break
+      case Order.desc:
+        setSortAsc(true)
+        setSortBy(SortType.Id)
+        setExecOrder(Order.no)
+        break
+      case Order.no:
+        setSortAsc(true)
+        setSortBy(SortType.Execution)
+        setExecOrder(Order.asc)
+        break
+    }
+    console.log(Order[urlOrder], Order[execOrder])
     setPageNumber(1)
+  }
+
+  function assignIcon(order: Order) {
+    switch (order) {
+      case Order.asc:
+        return <CaretDownIcon />
+      case Order.desc:
+        return <CaretUpIcon />
+      case Order.no:
+        return <CaretSortIcon />
+    }
   }
 
   return (
     <Box>
-      <Button onClick={sortByUrl}>Sort by URL</Button>
-      <Button onClick={sortByLastExec}>Sort by Last Execution</Button>
+      <Button onClick={sortByUrl} mx="1">
+        {assignIcon(urlOrder)}
+        Sort by URL
+      </Button>
+      <Button onClick={sortByLastExec} mx="1">
+        {assignIcon(execOrder)}
+        Sort by Last Execution
+      </Button>
     </Box>
   )
 }
