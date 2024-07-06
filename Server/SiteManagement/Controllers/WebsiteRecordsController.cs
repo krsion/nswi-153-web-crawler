@@ -151,34 +151,38 @@ namespace WebCrawler
         // POST: api/WebsiteRecords
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<WebsiteRecord>> PostWebsiteRecord(WebsiteRecordDto websiteRecord)
+        public async Task<ActionResult<WebsiteRecord>> PostWebsiteRecord(WebsiteRecordDto websiteRecordDto)
         {
-            if (websiteRecord == null)
+            if (websiteRecordDto == null)
             {
                 return BadRequest();
             }
             var tags = new List<Tag>();
-            if (websiteRecord.Tags != null)
+            if (websiteRecordDto.Tags != null)
             {
-                _context.Tags.AddRange(websiteRecord.Tags.Where(tag => !_context.Tags.Any(t => t.Name == tag)).Select(tag => new Tag { Name = tag }));
+                _context.Tags.AddRange(websiteRecordDto.Tags.Where(tag => !_context.Tags.Any(t => t.Name == tag)).Select(tag => new Tag { Name = tag }));
                 await _context.SaveChangesAsync();
-                tags = _context.Tags.Where(t => websiteRecord.Tags.Contains(t.Name)).ToList();
+                tags = _context.Tags.Where(t => websiteRecordDto.Tags.Contains(t.Name)).ToList();
             }
 
-            _context.Add(new WebsiteRecord()
+            var record = new WebsiteRecord()
             {
-                BoundaryRegExp = websiteRecord.BoundaryRegExp,
-                Url = websiteRecord.Url,
-                Label = websiteRecord.Label,
-                IsActive = websiteRecord.IsActive,
-                PeriodicityDay = websiteRecord.PeriodicityDay,
-                PeriodicityHour = websiteRecord.PeriodicityHour,
-                PeriodicityMinute = websiteRecord.PeriodicityMinute,
+                BoundaryRegExp = websiteRecordDto.BoundaryRegExp,
+                Url = websiteRecordDto.Url,
+                Label = websiteRecordDto.Label,
+                IsActive = websiteRecordDto.IsActive,
+                PeriodicityDay = websiteRecordDto.PeriodicityDay,
+                PeriodicityHour = websiteRecordDto.PeriodicityHour,
+                PeriodicityMinute = websiteRecordDto.PeriodicityMinute,
                 Tags = tags
-            });
+            };
+
+            _context.Add(record);
 
             await _context.SaveChangesAsync();
-            return Created();
+            websiteRecordDto.Id = websiteRecordDto.Id;
+
+            return Created($"/api/WebsiteRecords/{record.Id}", new { Id = record.Id });
         }
 
         // DELETE: api/WebsiteRecords/5
