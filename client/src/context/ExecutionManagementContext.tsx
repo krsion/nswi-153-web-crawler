@@ -4,10 +4,10 @@ import { Execution } from '../services/executions'
 interface EC {
   executions: Execution[]
   page: number
-  setPage: (v: number) => void
+  setPage: React.Dispatch<React.SetStateAction<number>>
   isNextPage: boolean
   filterId?: number
-  setFilterId: (v?: number) => void
+  setFilterId: React.Dispatch<React.SetStateAction<number | undefined>>
 }
 
 export const ExecutionsContext = createContext<EC>({

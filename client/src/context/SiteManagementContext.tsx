@@ -7,15 +7,15 @@ import {
 
 export interface RC {
   records: WebsiteRecord[]
-  setRecords: (x: WebsiteRecord[]) => void
+  setRecords: React.Dispatch<React.SetStateAction<WebsiteRecord[]>>
   filter: string | undefined
-  setFilter: (v: string | undefined) => void
+  setFilter: React.Dispatch<React.SetStateAction<string | undefined>>
   filterType: FilterType | undefined
-  setFilterType: (v: FilterType | undefined) => void
+  setFilterType: React.Dispatch<React.SetStateAction<FilterType | undefined>>
   sortAsc: boolean
-  setSortAsc: (v: boolean) => void
+  setSortAsc: React.Dispatch<React.SetStateAction<boolean>>
   sortBy: SortType
-  setSortBy: (v: SortType) => void
+  setSortBy: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export const RecordsContext = createContext<RC>({
@@ -38,8 +38,8 @@ export const RECORDS_PER_PAGE = 10
 export interface PC {
   pageNumber: number
   isNextPage: boolean
-  setPageNumber: (p: number) => void
-  setNextPage: (p: boolean) => void
+  setPageNumber: React.Dispatch<React.SetStateAction<number>>
+  setNextPage: React.Dispatch<React.SetStateAction<number>>
 }
 
 export const PaginationContext = createContext<PC>({

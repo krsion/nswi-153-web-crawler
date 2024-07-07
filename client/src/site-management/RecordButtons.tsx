@@ -395,9 +395,13 @@ function ActiveRadioButtons({
 
 interface AddRecordButtonProps {
   defaultUrl?: string
+  addToSelection?: (id: number) => void
 }
 
-export function AddRecordButton({ defaultUrl }: AddRecordButtonProps) {
+export function AddRecordButton({
+  defaultUrl,
+  addToSelection,
+}: AddRecordButtonProps) {
   const { records, setRecords } = useContext(RecordsContext)
   const [err, setErr] = useState<Error>([false, ''])
   const [open, setOpen] = useState(false)
@@ -450,6 +454,7 @@ export function AddRecordButton({ defaultUrl }: AddRecordButtonProps) {
         setRecords([...records, success])
       } else setRecords([...records])
       setErr([false, ''])
+      addToSelection?.(success.id)
       return
     }
     setErr([true, 'Failed to create record, error on server side'])

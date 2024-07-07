@@ -143,6 +143,7 @@ function SiteGraph() {
           <SiteGraphSelection
             selection={data?.nodes[selection ?? 0]}
             websiteRecords={websiteData ?? []}
+            setLiveMode={setLiveMode}
           />
         </Flex>
         <SiteGraphContent

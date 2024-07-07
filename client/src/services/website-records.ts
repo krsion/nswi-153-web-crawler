@@ -116,7 +116,11 @@ export async function addRecord(
     },
     body: JSON.stringify(record),
   })
-  if (response.ok) return record
+  if (response.ok) {
+    const id: number = (await response.json()).id
+    record.id = id
+    return record
+  }
   return null
 }
 

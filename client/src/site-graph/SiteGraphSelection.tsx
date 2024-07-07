@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import { SiteNodeDatum } from '../services/site-graph'
 import { WebsiteRecord } from '../services/website-records'
 import {
@@ -5,14 +6,18 @@ import {
   ExecuteRecordButton,
 } from '../site-management/RecordButtons'
 import { Box, Em, Flex, Link, Text } from '@radix-ui/themes'
+import { SiteGraphContext } from '../context/SiteGraphContext'
 
 function SiteGraphSelection({
   selection,
   websiteRecords,
+  setLiveMode,
 }: {
   selection: SiteNodeDatum | undefined
   websiteRecords: WebsiteRecord[]
+  setLiveMode: React.Dispatch<React.SetStateAction<boolean>>
 }) {
+  const { setActiveIds } = useContext(SiteGraphContext)
   // not selected
   if (!selection) {
     return (
@@ -37,7 +42,13 @@ function SiteGraphSelection({
         >
           {selection.url}
         </Link>
-        <AddRecordButton defaultUrl={selection.url} />
+        <AddRecordButton
+          defaultUrl={selection.url}
+          addToSelection={(id: number) => {
+            setActiveIds((ids) => new Set([...ids, id]))
+            setLiveMode((mode) => !mode)
+          }}
+        />
       </Flex>
     )
   }
