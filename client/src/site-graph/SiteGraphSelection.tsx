@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { SiteNodeDatum } from '../services/site-graph'
+import { NodeType, SiteNodeDatum } from '../services/site-graph'
 import { WebsiteRecord } from '../services/website-records'
 import {
   AddRecordButton,
@@ -28,7 +28,7 @@ function SiteGraphSelection({
   }
 
   // not crawled
-  if (selection.group == 0) {
+  if (selection.group == NodeType.uncrawled) {
     return (
       <Flex direction="column" gap="9" width="250px">
         <Link
@@ -78,7 +78,7 @@ function SiteGraphSelection({
         {selection.url}
       </Link>
       <Text as="p">
-        <Em>Last crawled at {selection.crawlTime!.toString()}</Em>
+        <Em>Last crawled at {selection.crawlTime?.toString()}</Em>
       </Text>
       <Box>
         <Text as="p" align="left" ml="10px">

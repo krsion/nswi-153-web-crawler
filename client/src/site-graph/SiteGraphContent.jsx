@@ -83,17 +83,15 @@ function SiteGraphContent({ data, onSelectNode }) {
       .data(nodes)
       .join('circle')
       .attr('r', 5)
-      .attr('fill', (d) => color(d.group.toString()))
+      .attr('fill', (d) => color(d.group))
 
     node.append('title').text((d) => d.url)
 
     // Add click behavior.
-    node.on('click', (_, d) => {
+    node.on('dblclick', (_, d) => {
       svg
         .selectAll('circle')
-        .attr('fill', (dd) =>
-          color((dd.url == d.url ? 3 : dd.group).toString())
-        )
+        .attr('fill', (dd) => color(dd.url == d.url ? 3 : dd.group))
       onSelectNode({ ...d })
     })
 

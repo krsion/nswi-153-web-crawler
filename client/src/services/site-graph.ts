@@ -8,11 +8,17 @@ export interface Node {
   ownerId: number
 }
 
+export enum NodeType {
+  root,
+  crawled,
+  uncrawled,
+}
+
 export interface SiteNodeDatum extends SimulationNodeDatum {
   url: string
   crawlTime: Date | null
   recordIds: Set<number>
-  group: number // root, crawled, uncrawled (determines color)
+  group: NodeType // root, crawled, uncrawled (determines color)
 }
 
 export function stripToDomain(url: string) {
@@ -51,7 +57,12 @@ export function getD3Data(
     if (record == undefined) {
       const recordIds = new Set()
       if (ownerId != null) recordIds.add
-      record = { url, crawlTime, recordIds: new Set(), group: 0 }
+      record = {
+        url,
+        crawlTime,
+        recordIds: new Set(),
+        group: NodeType.uncrawled,
+      }
       nodesByUrl.set(url, record)
     }
 
@@ -66,8 +77,13 @@ export function getD3Data(
 
     if (ownerId != null) record.recordIds.add(ownerId)
 
-    const group = crawlTime != null ? (isRoot ? 2 : 1) : 0
-    record.group = Math.max(record.group, group)
+    const group =
+      crawlTime != null
+        ? isRoot
+          ? NodeType.root
+          : NodeType.crawled
+        : NodeType.uncrawled
+    record.group = Math.min(record.group, group)
   }
 
   for (const node of nodeData) {
