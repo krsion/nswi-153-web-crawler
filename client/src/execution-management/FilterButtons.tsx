@@ -20,7 +20,7 @@ export function ResetFilter() {
   const { setFilterId } = useContext(ExecutionsContext)
 
   function onClick() {
-    setFilterId()
+    setFilterId(undefined)
   }
 
   return (

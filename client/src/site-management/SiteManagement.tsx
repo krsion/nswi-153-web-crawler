@@ -17,7 +17,7 @@ import PageButtons from './PageButtons'
 import { AddRecordButton } from './RecordButtons'
 
 function SiteManagement() {
-  const [data, setData] = useState<WebsiteRecord[]>()
+  const [data, setData] = useState<WebsiteRecord[]>([])
   const [page, setPage] = useState(1)
   const [isNextPage, setNextPage] = useState(true)
 

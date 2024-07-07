@@ -15,7 +15,7 @@ export interface RC {
   sortAsc: boolean
   setSortAsc: React.Dispatch<React.SetStateAction<boolean>>
   sortBy: SortType
-  setSortBy: React.Dispatch<React.SetStateAction<boolean>>
+  setSortBy: React.Dispatch<React.SetStateAction<SortType>>
 }
 
 export const RecordsContext = createContext<RC>({
@@ -39,7 +39,7 @@ export interface PC {
   pageNumber: number
   isNextPage: boolean
   setPageNumber: React.Dispatch<React.SetStateAction<number>>
-  setNextPage: React.Dispatch<React.SetStateAction<number>>
+  setNextPage: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export const PaginationContext = createContext<PC>({
