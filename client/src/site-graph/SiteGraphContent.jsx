@@ -16,7 +16,7 @@ function SiteGraphContent({ data, onSelectNode }) {
 
   useEffect(() => {
     // Specify the color scale.
-    const color = d3.scaleOrdinal(d3.schemeCategory10)
+    const color = d => d3.schemeCategory10[d]
 
     // The force simulation mutates links and nodes, so create a copy
     // so that re-evaluating this cell produces the same result.
