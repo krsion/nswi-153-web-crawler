@@ -3,7 +3,7 @@ import { Flex } from '@radix-ui/themes'
 import SiteManagement from './site-management/SiteManagement'
 import ExecutionManagement from './execution-management/ExecutionManagement'
 import { Route, Routes } from 'react-router-dom'
-import Home from './Home'
+import About from './About'
 import Layout from './Layout'
 import NoPage from './NoPage'
 import SiteGraph from './site-graph/SiteGraph'
@@ -19,10 +19,10 @@ function App() {
       >
         <Routes>
           <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="sites" element={<SiteManagement />} />
+            <Route index element={<SiteManagement />} />
             <Route path="executions" element={<ExecutionManagement />} />
             <Route path="graph" element={<SiteGraph />} />
+            <Route path="about" element={<About />} />
             <Route path="*" element={<NoPage />} />
           </Route>
         </Routes>
