@@ -7,16 +7,16 @@ export default function Layout() {
     <>
       <TabNav.Root>
         <TabNav.Link asChild active={location.pathname == '/'}>
-          <NavLink to="/">Home</NavLink>
-        </TabNav.Link>
-        <TabNav.Link asChild active={location.pathname == '/sites'}>
-          <NavLink to="/sites">Sites</NavLink>
+          <NavLink to="/">Sites</NavLink>
         </TabNav.Link>
         <TabNav.Link asChild active={location.pathname == '/executions'}>
           <NavLink to="/executions">Executions</NavLink>
         </TabNav.Link>
         <TabNav.Link asChild active={location.pathname == '/graph'}>
           <NavLink to="/graph">Graph</NavLink>
+        </TabNav.Link>
+        <TabNav.Link asChild active={location.pathname == '/about'}>
+          <NavLink to="/about">About</NavLink>
         </TabNav.Link>
       </TabNav.Root>
       <Outlet />
