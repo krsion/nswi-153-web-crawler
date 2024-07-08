@@ -19,7 +19,6 @@ async function getNodes(recordIds: number[]): Promise<Node[]> {
   })
   if (!response.ok) return []
   const result = await response.json()
-  console.log(result.data.nodes)
   return result.data.nodes
 }
 
@@ -79,7 +78,7 @@ function SiteGraph() {
     () =>
       new Set<string>(
         websiteData?.map((w) => (domainView ? stripToDomain(w.url) : w.url)) ??
-          []
+        []
       ),
     [websiteData, domainView]
   )
@@ -92,7 +91,6 @@ function SiteGraph() {
   useEffect(() => {
     getAllRecords().then((rs) => setWebsiteData(rs))
     getNodes(activeIds).then((ns) => setGraphData(ns))
-    console.log('update')
   }, [activeIds, updateTime]) // updateTime, activeIds
 
   useEffect(() => {

@@ -126,10 +126,10 @@ function RecordDialog({
             defaultValue={
               record
                 ? periodicityToString(
-                    record.periodicityDay,
-                    record.periodicityHour,
-                    record.periodicityMinute
-                  )
+                  record.periodicityDay,
+                  record.periodicityHour,
+                  record.periodicityMinute
+                )
                 : undefined
             }
             onInput={changePeriodicity}
@@ -315,19 +315,19 @@ interface SimpleTextFieldProps {
   placeholder: string
   defaultValue?: string | number
   type?:
-    | 'number'
-    | 'url'
-    | 'search'
-    | 'time'
-    | 'text'
-    | 'hidden'
-    | 'tel'
-    | 'email'
-    | 'date'
-    | 'datetime-local'
-    | 'month'
-    | 'password'
-    | 'week'
+  | 'number'
+  | 'url'
+  | 'search'
+  | 'time'
+  | 'text'
+  | 'hidden'
+  | 'tel'
+  | 'email'
+  | 'date'
+  | 'datetime-local'
+  | 'month'
+  | 'password'
+  | 'week'
   onInput: (event: FormEvent<HTMLInputElement>) => void
 }
 
@@ -495,7 +495,6 @@ export function AddRecordButton({
 
 export function ExecuteRecordButton({ recordId }: { recordId: number }) {
   async function executeOnClick() {
-    console.log(recordId)
     const success = await executeRecord(recordId)
     if (!success) {
       console.log('Failed to execute record')

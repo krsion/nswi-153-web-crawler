@@ -42,7 +42,6 @@ function SortButtons() {
         setUrlOrder(Order.asc)
         break
     }
-    console.log(Order[urlOrder], Order[execOrder])
     setPageNumber(1)
   }
 
@@ -65,7 +64,6 @@ function SortButtons() {
         setExecOrder(Order.asc)
         break
     }
-    console.log(Order[urlOrder], Order[execOrder])
     setPageNumber(1)
   }
 
