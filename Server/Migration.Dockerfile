@@ -4,6 +4,6 @@ COPY ["Server.csproj", "."]
 COPY ["Server.sln", "."]
 RUN dotnet restore "Server.sln"
 COPY . .
-RUN dotnet tool install --global dotnet-ef
+RUN dotnet tool install --global dotnet-ef --version 8.*
 ENV PATH="$PATH:/root/.dotnet/tools"
 ENTRYPOINT dotnet-ef database update
